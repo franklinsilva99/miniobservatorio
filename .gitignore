@@ -19,3 +19,8 @@ desktop.ini
 
 # Archivos temporales de Office
 ~$*
+
+# Portal Angular (web/)
+web/node_modules/
+web/dist/
+web/.angular/

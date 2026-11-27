@@ -1,0 +1,22 @@
+.buscar { width: 100%; border: 1px solid var(--line); border-radius: 4px; padding: 9px 10px; background: var(--surface); }
+.lista { display: grid; gap: 2px; }
+.val { display: grid; justify-items: end; gap: 2px; font-size: 12px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.item .punto { margin-top: 4px; }
+.elegida { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding-top: 8px; }
+.elegida b { flex: 1; text-transform: uppercase; font-size: 12.5px; }
+.punto.apagado { background: transparent; border-style: dashed; border-color: var(--ink-muted); }
+.leyenda .punto { margin: 0; }
+.estacion { overflow: hidden; }
+.est-h { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+.est-h > div { flex: 1; display: grid; gap: 2px; }
+.est-h h2 { margin: 0; font: 800 16px/1.2 var(--font); text-transform: uppercase; color: var(--ink); }
+.est-h .muted { font-size: 12.5px; }
+.est-b { display: grid; grid-template-columns: 300px minmax(0, 1fr); }
+.est-izq { padding: 14px 16px; display: grid; gap: 8px; align-content: start; border-right: 1px solid var(--line); }
+.est-izq .seg { justify-self: stretch; display: grid; grid-template-columns: 1fr 1fr; }
+.est-graf { padding: 14px 18px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.vacio { display: flex; align-items: center; gap: 8px; }
+@media (max-width: 760px) {
+  .est-b { grid-template-columns: minmax(0, 1fr); }
+  .est-izq { border-right: 0; border-bottom: 1px solid var(--line); }
+}

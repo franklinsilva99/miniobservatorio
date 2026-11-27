@@ -1,0 +1,154 @@
+/** Tipos de la API pública (mismo contrato y envoltura que servicios.senamhi.gob.pe/api). */
+
+export interface Respuesta<T> {
+  status: boolean;
+  message: string;
+  data: T | null;
+  trace: string | null;
+  validations: unknown;
+}
+
+/** code: 0 sin nivel, 1 normal, 2 moderada, 3 fuerte, 4 extrema; colores oficiales del observatorio. */
+export interface Nivel {
+  code: number;
+  name: string;
+  colorBackground: string;
+  colorText: string;
+}
+
+export interface Umbrales { yellow: number | null; orange: number | null; red: number | null; }
+
+export interface AvisoPublico {
+  id: number;
+  number: number;
+  title: string;
+  status: 'Vigente' | 'Finalizado';
+  startDate: string;
+  endDate: string;
+  emissionDate: string;
+  stationCode: string;
+  stationName: string;
+  level: Nivel;
+  term: string | null;
+  waterBody: string | null;
+  department: string | null;
+  zoneCode: string | null;
+  zoneName: string | null;
+  latitude: number | null;
+  longitude: number | null;
+}
+
+export interface AvisoDetalle {
+  id: number;
+  number: number;
+  title: string;
+  level: Nivel;
+  waterBody: string | null;
+  stationName: string | null;
+  department: string | null;
+  province: string | null;
+  district: string | null;
+  variable: Variable;
+  unit: string | null;
+  direction: 'AVENIDA' | 'VACIANTE' | null;
+  lastReading: { value: number | null; date: string | null } | null;
+  redThreshold: number | null;
+  emissionDate: string | null;
+  startDate: string | null;
+  endDate: string | null;
+  term: string | null;
+  description: string[];
+  hazard: string | null;
+  recommendation: string | null;
+  series: { date: string; value: number | null }[];
+  populatedCenters: { name: string; district: string | null; province: string | null; department: string | null }[];
+}
+
+export type Variable = 'LEVEL' | 'FLOW';
+export type Escala = 'HOURLY' | 'DAILY';
+export type Transmision = 'UP_TO_DATE' | 'DELAYED' | 'NO_DATA';
+export type Tendencia = 'RISING' | 'SLIGHT_RISE' | 'STABLE' | 'SLIGHT_FALL' | 'FALLING';
+
+/** Último dato: state es el estado frente a los umbrales de la variable principal (caudal o, si no, nivel). */
+export interface Lectura {
+  date: string;
+  level: number | null;
+  flow: number | null;
+  trend: Tendencia | null;
+  anomaly: number | null;
+  normalFlow: number | null;
+  direction: 'AVENIDA' | 'VACIANTE' | null;
+  thresholds: Umbrales | null;
+  state: Nivel | null;
+}
+
+export interface EstacionPublica {
+  stationCode: string;
+  stationName: string;
+  waterBodyType: string | null;
+  waterBody: string | null;
+  hydrographicRegion: string | null;
+  department: string | null;
+  province: string | null;
+  district: string | null;
+  zoneCode: string | null;
+  zoneName: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  variables: Variable[];
+  condition: Nivel;
+  lastReadingDate: string | null;
+  transmission: Transmision;
+  reading: Lectura | null;
+}
+
+export interface Percentiles { p10: number | null; p25: number | null; p50: number | null; p75: number | null; p90: number | null; }
+
+export interface PuntoHidrograma {
+  date: string;
+  value?: number | null;
+  min?: number | null;
+  max?: number | null;
+  historicalMean?: number | null;
+  previousYear?: number | null;
+  percentiles?: Percentiles | null;
+}
+
+export interface HidrogramaPublico {
+  stationCode: string;
+  stationName: string;
+  waterBody: string | null;
+  direction: 'AVENIDA' | 'VACIANTE' | null;
+  variable: Variable;
+  unit: string;
+  scale: Escala;
+  from: string;
+  to: string;
+  thresholds: Umbrales | null;
+  points: PuntoHidrograma[];
+}
+
+export interface PronosticoPublico {
+  stationCode: string;
+  stationName: string;
+  waterBody: string | null;
+  department: string | null;
+  zoneCode: string | null;
+  zoneName: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  issueDate: string;
+  endDate: string;
+  current: boolean;
+  level: Nivel;
+}
+
+export interface SeriePronostico {
+  stationCode: string;
+  stationName: string;
+  variable: Variable;
+  unit: string;
+  direction: 'AVENIDA' | 'VACIANTE' | null;
+  thresholds: Umbrales | null;
+  points: { date: string; observed: number | null; mean: number | null; min: number | null; max: number | null; level: number | null }[];
+}

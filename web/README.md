@@ -1,0 +1,39 @@
+# Portal de Contingencia · web (Angular)
+
+Portal público que reemplaza al frontend estático de `../portal/`, con el diseño del Observatorio Nacional (cabecera, tarjetas, íconos Boxicons y tipografía Roboto incluidos en el proyecto). Solo muestra los productos que ya se publican (hoy hidrología, con `phisis-publico`).
+
+## Arquitectura
+
+- Angular 21 con páginas generadas de antemano (`outputMode: static`): el resultado son archivos que sirve nginx, sin servidor Node.
+- Datos en el navegador desde la API del mismo dominio (`/api/...`), consulta cada 2 min y última copia guardada en el navegador.
+- Mapa departamental del Perú propio con zoom y desplazamiento, y gráficos en SVG: sin librerías ni teselas externas.
+- Producción: `nginx/portal.conf` (TLS, caché que sirve lo último válido, límite por IP).
+- Documento completo: arquitectura del portal público (artifact "Portal público PHISIS").
+
+## Desarrollo
+
+```bash
+npm install
+npx ng serve            # http://localhost:4202, /api → http://localhost:8097 (proxy.conf.json)
+npx ng build            # dist/web/browser
+```
+
+Requiere `phisis-publico` levantado (puerto 8097).
+
+## Páginas
+
+| Ruta | Contenido |
+|---|---|
+| `/` | Inicio: situación hidrológica, mapa, aviso más grave, pronóstico, estaciones sobre umbral |
+| `/hidrologia/monitoreo?estacion=` | Estado, estaciones, mapa, indicadores y ficha con hidrograma |
+| `/hidrologia/avisos?aviso=` | Avisos publicados, detalle e histórico por año |
+| `/hidrologia/pronostico?estacion=` | Estaciones con pronóstico vigente y su serie |
+
+Meteorología aparecerá cuando su sistema publique su API (`src/app/core/productos.ts`).
+
+## Estructura
+
+- `core/`: datos de la API, modelo y estado del portal.
+- `geo/peru.ts`: límites departamentales (INEI) proyectados.
+- `ui/`: formato, mapa, gráficos y etiquetas.
+- `vistas/`: inicio, monitoreo, avisos y pronóstico.

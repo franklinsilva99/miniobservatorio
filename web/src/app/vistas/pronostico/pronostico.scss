@@ -1,0 +1,5 @@
+.lista { display: grid; gap: 2px; }
+.rio { margin: 2px 0; font: 800 15px/1.2 var(--font); text-transform: uppercase; color: var(--ink); }
+.chips { display: flex; gap: 8px; align-items: center; font-size: 12.5px; }
+.cuadro { display: inline-block; width: 11px; height: 11px; border-radius: 2px; border: 1px solid var(--pt-stroke); }
+.vacio { display: flex; align-items: center; gap: 8px; }

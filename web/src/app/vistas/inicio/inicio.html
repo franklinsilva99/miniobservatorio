@@ -1,0 +1,143 @@
+<h1 class="sr-only">Portal de Contingencia: hidrología del Perú</h1>
+<div class="inicio">
+  <!-- Tarjeta destacada (como «Tiempo en…» del observatorio) -->
+  <section class="hero" aria-label="Monitoreo hidrológico en todo el Perú">
+    <div class="eyebrow-h">Monitoreo hidrológico en</div>
+    <h2>Todo el Perú</h2>
+    @if (H.ultimaLectura(); as u) { <span class="ahora">● Datos · {{ f.hm(u) }}</span> }
+    @if (H.caudalMasAlto(); as e) {
+      <div class="cifra">{{ f.fmt(e.reading!.flow) }}<sup>m³/s</sup></div>
+      <div class="sub">Caudal más alto · {{ f.titulo(e.stationName) }} · {{ f.titulo(e.waterBodyType) }} {{ f.titulo(e.waterBody) }}</div>
+    } @else if (!H.estaciones().length) {
+      <div class="sub cargando"><span class="spin"></span> Consultando el monitoreo…</div>
+    }
+    <div class="cajas">
+      <a routerLink="/hidrologia/monitoreo" class="caja-h"><span><i class="bx bx-broadcast"></i>Estaciones</span><b>{{ H.estaciones().length }}</b></a>
+      <a routerLink="/hidrologia/monitoreo" class="caja-h"><span><i class="bx bx-time-five"></i>Con dato reciente</span><b>{{ H.conDato() }}</b></a>
+      <a routerLink="/hidrologia/monitoreo" class="caja-h"><span><i class="bx bxs-error"></i>Sobre umbral</span><b>{{ H.sobreUmbral().length }}</b></a>
+      <a routerLink="/hidrologia/monitoreo" class="caja-h"><span><i class="bx bx-up-arrow-alt"></i>En ascenso</span><b>{{ H.enAscenso() }}</b></a>
+    </div>
+    <div class="sector">
+      <div><span>Anomalía media del caudal</span><b>{{ H.anomaliaMedia() == null ? '—' : (H.anomaliaMedia()! > 0 ? '+' : '') + f.fmt(H.anomaliaMedia(), 1) + ' %' }}</b><small>Frente a la normal histórica del día</small></div>
+      <div><span>Avisos hidrológicos vigentes</span><b>{{ H.avisos().length }}</b>
+        <small>@for (x of H.avisosPorNivel(); track x.n; let u = $last) { @if (x.c) { {{ x.c }} {{ f.NIVELES[x.n].nombre.toLowerCase() }}{{ u ? '' : ' · ' }} } } @if (!H.avisos().length) { Sin avisos vigentes }</small></div>
+    </div>
+    <a class="ver" routerLink="/hidrologia/monitoreo"><i class="bx bx-right-arrow-alt"></i> Ver monitoreo hidrológico</a>
+  </section>
+
+  <!-- Mapa -->
+  <section class="card mapa-ini" aria-label="Mapa nacional">
+    <pc-mapa [marcadores]="marcadores()" etiqueta="Mapa nacional de estaciones, avisos y pronósticos" (elegir)="abrir($event)" />
+    <div class="capas" role="group" aria-label="Capas del mapa">
+      <button type="button" [class.on]="capas().estaciones" [attr.aria-pressed]="capas().estaciones" (click)="alternar('estaciones')" title="Estaciones de monitoreo"><i class="bx bx-pulse"></i><span>Monitoreo</span></button>
+      <button type="button" [class.on]="capas().avisos" [attr.aria-pressed]="capas().avisos" (click)="alternar('avisos')" title="Avisos hidrológicos"><i class="bx bx-water"></i><span>Avisos</span></button>
+      @if (H.pronosticos().length) {
+        <button type="button" [class.on]="capas().pronostico" [attr.aria-pressed]="capas().pronostico" (click)="alternar('pronostico')" title="Pronóstico hidrológico"><i class="bx bx-trending-up"></i><span>Pronóstico</span></button>
+      }
+    </div>
+    <div class="leyenda-ini">
+      <b>Nivel de peligro</b>
+      @for (n of [2, 3, 4]; track n) { <span><i [style.background]="f.NIVELES[n].bg"></i>{{ f.NIVELES[n].nombre }}</span> }
+      <hr>
+      <span><i class="c" style="background:#fff"></i>Estación normal</span>
+      <span><i class="c anillo"></i>Aviso</span>
+      @if (capas().pronostico) { <span><i></i>Pronóstico</span> }
+    </div>
+  </section>
+
+  <!-- Columna derecha -->
+  <div class="der">
+    @if (aviso(); as a) {
+      <section class="card aviso" [style.--tinte]="f.estilo(a.level).bg" aria-label="Aviso más grave">
+        <div class="aviso-top">
+          <div class="aviso-meta">
+            <pc-nivel [nivel]="a.level" [icono]="true" />
+            <span class="muted">Aviso N° {{ a.number }}</span>
+          </div>
+          <span class="muted n">{{ H.avisos().length }} aviso{{ H.avisos().length === 1 ? '' : 's' }} vigente{{ H.avisos().length === 1 ? '' : 's' }}</span>
+          <span class="g" [innerHTML]="gauge() | html"></span>
+        </div>
+        <h3>{{ a.title }}</h3>
+        <span class="fecha"><i class="bx bx-calendar"></i>{{ fechasAviso() }}</span>
+        @if (detalle(); as d) {
+          @if (d.hazard || d.description[0]; as t) { <p class="texto">{{ t }}</p> }
+        }
+        <div class="acciones">
+          <a class="btn btn--suave" routerLink="/hidrologia/avisos" [queryParams]="{ aviso: a.id }"><i class="bx bx-show"></i>Ver aviso</a>
+          <button type="button" class="btn btn--suave" (click)="alternar('avisos')"><i class="bx" [class.bx-layer-minus]="capas().avisos" [class.bx-layer-plus]="!capas().avisos"></i>{{ capas().avisos ? 'Ocultar en el mapa' : 'Mostrar en el mapa' }}</button>
+        </div>
+      </section>
+    } @else if (H.datos.avisos.datos()) {
+      <section class="card"><div class="card-h"><h3 class="card-t"><i class="bx bx-water"></i>Avisos hidrológicos</h3></div>
+        <div class="card-b"><p class="ok"><i class="bx bx-check-circle"></i>Sin avisos hidrológicos vigentes en el país</p></div></section>
+    }
+
+    @if (H.pronosticos().length) {
+      <section class="card">
+        <div class="card-h"><h3 class="card-t"><i class="bx bx-calendar-event"></i>Pronóstico hidrológico</h3></div>
+        <div class="card-b">
+          <div class="tres">
+            @for (p of H.pronosticos().slice(0, 3); track p.stationCode) {
+              <a routerLink="/hidrologia/pronostico" [queryParams]="{ estacion: p.stationCode }">
+                <b>{{ f.titulo(p.stationName) }}</b><small>{{ f.titulo(p.waterBody) }}</small><pc-nivel [nivel]="p.level" /></a>
+            }
+          </div>
+          <a class="enlace" routerLink="/hidrologia/pronostico">{{ H.pronosticos().length }} estaciones con pronóstico vigente <i class="bx bx-right-arrow-alt"></i></a>
+        </div>
+      </section>
+    }
+
+    @if (H.estaciones().length) {
+      <section class="card">
+        <div class="card-h"><h3 class="card-t"><i class="bx bx-water"></i>Estaciones sobre umbral</h3></div>
+        <div class="card-b">
+          @for (e of H.sobreUmbral().slice(0, 4); track e.stationCode) {
+            <a class="fila" routerLink="/hidrologia/monitoreo" [queryParams]="{ estacion: e.stationCode }">
+              <span><b>{{ f.titulo(e.stationName) }}</b><small>{{ f.titulo(e.waterBodyType) }} {{ f.titulo(e.waterBody) }}</small></span>
+              <pc-nivel [nivel]="e.reading?.state ?? null" modo="color" /></a>
+          } @empty {
+            <p class="ok"><i class="bx bx-check-circle"></i>Ninguna estación sobre umbral</p>
+          }
+          <a class="enlace" routerLink="/hidrologia/monitoreo">{{ H.sobreUmbral().length }} en el país <i class="bx bx-right-arrow-alt"></i></a>
+        </div>
+      </section>
+    }
+  </div>
+
+  <!-- Fila inferior -->
+  <div class="abajo">
+    <section class="card">
+      <div class="card-h"><h3 class="card-t"><i class="bx bx-trending-up"></i>Mayores caudales</h3></div>
+      <div class="card-b">
+        @for (e of mayoresCaudales(); track e.stationCode) {
+          <a class="fila" routerLink="/hidrologia/monitoreo" [queryParams]="{ estacion: e.stationCode }">
+            <span><b>{{ f.titulo(e.stationName) }}</b><small>{{ f.titulo(e.waterBodyType) }} {{ f.titulo(e.waterBody) }}</small></span>
+            <span class="valor num">{{ f.fmt(e.reading!.flow) }} m³/s <pc-tendencia [valor]="e.reading!.trend" /></span></a>
+        } @empty { <p class="vacio">Sin lecturas de caudal.</p> }
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-h"><h3 class="card-t"><i class="bx bx-bar-chart-alt-2"></i>Mayor anomalía del caudal</h3></div>
+      <div class="card-b">
+        @for (e of mayoresAnomalias(); track e.stationCode) {
+          <a class="fila" routerLink="/hidrologia/monitoreo" [queryParams]="{ estacion: e.stationCode }">
+            <span><b>{{ f.titulo(e.stationName) }}</b><small>{{ f.titulo(e.waterBodyType) }} {{ f.titulo(e.waterBody) }}</small></span>
+            <span class="valor num">{{ e.reading!.anomaly! > 0 ? '+' : '' }}{{ f.fmt(e.reading!.anomaly, 1) }} %</span></a>
+        } @empty { <p class="vacio">Sin normales para comparar.</p> }
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-h"><h3 class="card-t"><i class="bx bx-server"></i>Estado del servicio</h3></div>
+      <div class="card-b">
+        <span class="estado" [class.mal]="H.datos.sinConexion()"><i class="bx" [class.bx-check-circle]="!H.datos.sinConexion()" [class.bx-wifi-off]="H.datos.sinConexion()"></i>
+          {{ H.datos.sinConexion() ? 'Sin conexión con el servicio' : 'Canal alterno activo' }}</span>
+        <div class="filas">
+          @for (p of H.disponibles(); track p.clave) {
+            <div><span>{{ p.nombre }}</span><b>{{ H.recurso(p).recibido() ? 'Actualizado ' + f.hm(H.recurso(p).recibido()!) : '—' }}</b></div>
+          }
+          @if (H.datos.verificado(); as v) { <div><span>Última verificación</span><b>{{ f.hm(v) }}</b></div> }
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

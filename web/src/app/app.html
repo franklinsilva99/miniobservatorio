@@ -1,0 +1,74 @@
+<header class="hdr">
+  <div class="hdr__top">
+    <a class="hdr__brand" routerLink="/" (click)="menu.set(false)">
+      <span class="hdr__logos">
+        <img src="img/logo-minam.jpg" class="hdr__logo-minam" alt="Ministerio del Ambiente" width="167" height="36">
+        <span class="hdr__logo-sep" aria-hidden="true"></span>
+        <img src="img/logo-senamhi.svg" class="hdr__logo" alt="SENAMHI" width="119" height="58">
+      </span>
+      <span class="hdr__titles">
+        <span class="hdr__title">PORTAL DE CONTINGENCIA<span class="hdr__title-resto"> DEL TIEMPO, AGUA Y CLIMA DEL PERÚ</span></span>
+        <span class="hdr__subtitle">{{ CONFIG.institucion.nombre }}</span>
+      </span>
+    </a>
+    <div class="hdr__tools">
+      @if (reloj(); as r) {
+        <div class="hdr__clock" aria-label="Fecha y hora"><span class="hdr__clock-time">{{ r.h }}</span><span class="hdr__clock-meta">{{ r.f }} GMT-5</span></div>
+      }
+      <ng-container *ngTemplateOutlet="temas" />
+      <button type="button" class="hdr__burger" aria-controls="hdr-nav" [attr.aria-expanded]="menu()" (click)="menu.set(!menu())" aria-label="Abrir menú de navegación"><i class="bx bx-menu"></i></button>
+    </div>
+  </div>
+  <nav id="hdr-nav" class="hdr__nav" [class.abierto]="menu()" aria-label="Vistas principales">
+    <a class="hdr__link" routerLink="/" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }" (click)="menu.set(false)"><i class="bx bx-grid-alt"></i>Inicio</a>
+    @if (H.disponibles().length) {
+      <div class="nav-item">
+        <button type="button" class="hdr__link" [class.on]="enHidrologia()" aria-haspopup="true"><i class="bx bx-droplet"></i>Hidrología<span class="caret"><i class="bx bx-chevron-down"></i></span></button>
+        <div class="menu">
+          @for (p of H.disponibles(); track p.clave) {
+            <a [routerLink]="p.ruta" (click)="menu.set(false)"><i class="bx" [class]="p.icono"></i>{{ p.nombre }}</a>
+          }
+        </div>
+      </div>
+    }
+    <span class="hdr__sp"></span>
+    @if (H.avisos().length; as n) {
+      <a class="hdr__link hdr__link--alerta" routerLink="/hidrologia/avisos" (click)="menu.set(false)"><i class="bx bxs-error"></i>{{ n }} aviso{{ n === 1 ? '' : 's' }} hidrológico{{ n === 1 ? '' : 's' }} vigente{{ n === 1 ? '' : 's' }}</a>
+    }
+    <span class="hdr__modo" title="El portal opera como canal alterno de difusión"><i class="bx bx-broadcast"></i>Modo contingencia</span>
+    <div class="hdr__theme--menu"><ng-container *ngTemplateOutlet="temas" /></div>
+  </nav>
+</header>
+
+<ng-template #temas>
+  <div class="hdr__theme" role="group" aria-label="Tema de color">
+    <button type="button" class="hdr__theme-opt hdr__theme-opt--light" [class.on]="tema.modo() === 'light'" [attr.aria-pressed]="tema.modo() === 'light'" (click)="tema.elegir('light')" title="Tema claro" aria-label="Tema claro"><i class="bx bxs-sun"></i></button>
+    <button type="button" class="hdr__theme-opt hdr__theme-opt--dark" [class.on]="tema.modo() === 'dark'" [attr.aria-pressed]="tema.modo() === 'dark'" (click)="tema.elegir('dark')" title="Tema oscuro" aria-label="Tema oscuro"><i class="bx bxs-moon"></i></button>
+    <button type="button" class="hdr__theme-opt hdr__theme-opt--system" [class.on]="tema.modo() === 'system'" [attr.aria-pressed]="tema.modo() === 'system'" (click)="tema.elegir('system')" title="Automático: sigue a tu dispositivo" aria-label="Automático: sigue a tu dispositivo"><i class="bx bx-desktop"></i></button>
+  </div>
+</ng-template>
+
+@if (H.disponibles().length) {
+  <nav class="ps" aria-label="Accesos directos">
+    <span class="ps__heading" aria-hidden="true"><i class="bx bxs-zap"></i><span>Accesos directos</span></span>
+    <ul class="ps__list">
+      @for (p of H.disponibles(); track p.clave) {
+        <li><a class="ps__link" [routerLink]="p.ruta"><span class="ps__icon"><i class="bx" [class]="p.icono"></i></span>{{ p.nombre }}</a></li>
+      }
+    </ul>
+  </nav>
+}
+
+@if (H.datos.sinConexion()) {
+  <div class="banner" role="status" aria-live="polite"><div class="container"><i class="bx bx-wifi-off"></i>
+    <span><b>Sin conexión con el servicio de productos.</b> {{ H.estaciones().length || H.avisos().length ? 'Se muestra la última información recibida en este dispositivo' : 'Aún no se ha recibido información en este dispositivo' }}; se reintenta cada 2 minutos.</span></div></div>
+}
+
+<main class="container" id="contenido">
+  <router-outlet />
+</main>
+
+<footer><div class="container">
+  <span>© {{ anio }} SENAMHI · {{ CONFIG.institucion.nombre }}</span>
+  <span>Portal de Contingencia · canal alterno de difusión</span>
+</div></footer>

@@ -1,0 +1,39 @@
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, afterNextRender, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
+import { CONFIG } from './core/config';
+import { HidroService } from './core/hidro.service';
+import { TemaService } from './core/tema.service';
+
+/** Hora con segundos y fecha corta en hora de Lima, como el reloj del observatorio. */
+const HORA = new Intl.DateTimeFormat('es-PE', { timeZone: 'America/Lima', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+const FECHA = new Intl.DateTimeFormat('es-PE', { timeZone: 'America/Lima', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgTemplateOutlet],
+  templateUrl: './app.html',
+})
+export class App {
+  protected readonly H = inject(HidroService);
+  protected readonly tema = inject(TemaService);
+  protected readonly CONFIG = CONFIG;
+  protected readonly reloj = signal<{ h: string; f: string } | null>(null);
+  protected readonly menu = signal(false);
+  protected readonly anio = new Date().getFullYear();
+  private readonly router = inject(Router);
+  protected readonly enHidrologia = toSignal(this.router.events.pipe(
+    filter(e => e instanceof NavigationEnd), map(e => (e as NavigationEnd).urlAfterRedirects.startsWith('/hidrologia'))), { initialValue: false });
+
+  constructor() {
+    afterNextRender(() => {
+      this.tema.iniciar();
+      this.H.datos.iniciar();
+      const tic = () => { const d = new Date(); this.reloj.set({ h: HORA.format(d), f: FECHA.format(d) }); };
+      tic();
+      setInterval(tic, 1000);
+    });
+  }
+}

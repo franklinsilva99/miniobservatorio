@@ -1,0 +1,19 @@
+:host { display: block; position: relative; background: var(--map-water); overflow: hidden; touch-action: none; user-select: none; }
+.lienzo { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+.lienzo:active { cursor: grabbing; }
+.oceano { fill: var(--map-ocean-text); font-style: italic; letter-spacing: .08em; }
+.dep { stroke: var(--map-stroke); stroke-width: .7px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.dep:not([fill]) { fill: var(--map-land); }
+.dep[fill] { fill-opacity: .45; }
+.m { cursor: pointer; }
+.marca { stroke: var(--pt-stroke); stroke-width: 1.3px; vector-effect: non-scaling-stroke; }
+.halo { fill-opacity: .28; stroke: none; }
+.m.apagado .marca { fill: transparent; stroke: var(--ink-muted); stroke-dasharray: 2 2; }
+.m.sel .marca { stroke-width: 3px; }
+.m:hover .marca { stroke-width: 2.4px; }
+.valor, .etq { text-anchor: middle; font-weight: 700; fill: var(--ink); stroke: var(--map-halo); stroke-width: 3px; paint-order: stroke; vector-effect: non-scaling-stroke; pointer-events: none; }
+.etq { text-transform: uppercase; letter-spacing: .04em; }
+.zoom { position: absolute; top: 12px; right: 12px; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.zoom button { width: 34px; height: 34px; border: 0; background: transparent; color: var(--ink); cursor: pointer; font-size: 19px; display: grid; place-items: center; }
+.zoom button + button { border-top: 1px solid var(--line); }
+.zoom button:hover { background: var(--surface-2); }

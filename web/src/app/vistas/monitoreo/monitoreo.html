@@ -1,0 +1,141 @@
+<div class="pag">
+  <header class="card pag-h">
+    <a class="volver" routerLink="/" aria-label="Volver al inicio"><i class="bx bx-chevron-left"></i></a>
+    <div class="pag-titulo"><span class="eyebrow">Agua · PHISIS</span><h1>Monitoreo hidrológico</h1></div>
+    <div class="pag-herr">
+      <span class="dato">Actualizado <b>{{ f.momento(H.datos.estaciones.recibido()) }}</b></span>
+      <span class="dato">Estaciones <b>{{ H.estaciones().length }}</b></span>
+      @if (H.sobreUmbral().length) { <span class="dato dato--alerta"><b>{{ H.sobreUmbral().length }}</b> sobre umbral</span> }
+      <button type="button" class="btn" (click)="H.datos.refrescar()" [disabled]="H.datos.actualizando()"><i class="bx bx-refresh" [class.bx-spin]="H.datos.actualizando()"></i>Actualizar</button>
+    </div>
+  </header>
+
+  <div class="pag-cuerpo">
+    <aside class="lateral">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" [class.on]="pestana() === 'estado'" (click)="pestana.set('estado')">Estado</button>
+        <button type="button" role="tab" [class.on]="pestana() === 'estaciones'" (click)="pestana.set('estaciones')">Estaciones</button>
+      </div>
+      <div class="lateral-b">
+        @if (pestana() === 'estado') {
+          <div class="caja">
+            <div class="caja-t">{{ H.sobreUmbral().length }} estaciones sobre umbral</div>
+            @for (e of H.sobreUmbral(); track e.stationCode) {
+              <button type="button" class="item" [class.on]="sel() === e" (click)="elegir(e.stationCode)">
+                <span class="txt"><b>{{ e.stationName }}</b><span>{{ e.zoneName }}</span></span>
+                <pc-nivel [nivel]="e.reading?.state ?? null" modo="color" /></button>
+            } @empty { <p class="vacio" style="padding:0 10px 10px">Ninguna estación supera sus umbrales.</p> }
+          </div>
+          <div class="eyebrow">Cobertura · todo el Perú</div>
+          <div class="celdas">
+            <div><b>{{ H.estaciones().length }}</b><span>Estaciones</span></div>
+            <div><b>{{ H.conDato() }}</b><span>Con dato reciente</span></div>
+            <div><b style="color:#dc2626">{{ H.sobreUmbral().length }}</b><span>Sobre umbral</span></div>
+          </div>
+          <div class="eyebrow">Reporte del día</div>
+          <div class="filas">
+            @if (H.caudalMasAlto(); as e) {
+              <div><span>Caudal más alto</span><b>{{ f.fmt(e.reading!.flow) }} m³/s</b></div>
+              <div><span>En la estación</span><b>{{ e.stationName }}</b></div>
+            }
+            <div><span>En ascenso</span><b>{{ H.enAscenso() }}</b></div>
+            <div><span>Anomalía media</span><b>{{ H.anomaliaMedia() == null ? '—' : f.fmt(H.anomaliaMedia(), 1) + ' %' }}</b></div>
+          </div>
+        } @else {
+          <input id="buscar-estacion" type="search" class="buscar" placeholder="Buscar estación, río o departamento…" aria-label="Buscar estación"
+                 [value]="busqueda()" (input)="busqueda.set($any($event.target).value)">
+          <div class="lista">
+            @for (e of lista(); track e.stationCode) {
+              <button type="button" class="item" [class.on]="sel() === e" (click)="elegir(e.stationCode)">
+                <span class="punto" [style.--lv-bg]="f.estilo(estadoDe(e)).bg"></span>
+                <span class="txt"><b>{{ f.titulo(e.stationName) }}</b><span>{{ f.titulo(e.waterBodyType) }} {{ f.titulo(e.waterBody) }} · {{ f.titulo(e.department) }}</span></span>
+                <span class="val num">{{ f.valorPrincipal(e) ?? '—' }}<pc-tendencia [valor]="e.reading?.trend" /></span>
+              </button>
+            } @empty { <p class="vacio">Ninguna estación coincide con la búsqueda.</p> }
+          </div>
+        }
+      </div>
+    </aside>
+
+    <div class="mapa-zona">
+      <pc-mapa [marcadores]="marcadores()" [seleccion]="sel() ? 'e-' + sel()!.stationCode : null" [valores]="valores()"
+               etiqueta="Mapa de estaciones de monitoreo hidrológico" (elegir)="elegirMarcador($event)" />
+      <div class="flotante">
+        <h3>Todo el Perú</h3>
+        <span class="muted">Lecturas del {{ lecturas() }}</span>
+        <label class="interruptor"><input type="checkbox" id="valor-marcador" [checked]="valores()" (change)="valores.set(!valores())"> Valor en el marcador</label>
+        @if (sel(); as e) {
+          <div class="elegida"><span class="punto" [style.--lv-bg]="f.estilo(estadoDe(e)).bg"></span><b>{{ e.stationName }}</b>
+            <button type="button" class="enlace" (click)="elegir(null)">Ocultar</button></div>
+        } @else { <span class="muted">Toca una estación para ver su ficha y su hidrograma.</span> }
+      </div>
+      <div class="leyenda">
+        @for (n of [4, 3, 2, 1]; track n) {
+          <span><i class="punto" [style.--lv-bg]="f.NIVELES[n].bg"></i>{{ f.NIVELES[n].color }} {{ H.porEstado()[4 - n].c }}</span>
+        }
+        <span><i class="punto apagado"></i>Sin dato reciente</span>
+      </div>
+    </div>
+  </div>
+
+  @if (sel(); as e) {
+    <section class="card estacion" aria-label="Ficha de la estación">
+      <div class="est-h">
+        <div><span class="eyebrow">Estación</span><h2>{{ e.stationName }}</h2>
+          <span class="muted">{{ e.zoneName }} · Último dato {{ f.momento(fechaLectura(e)) }}</span></div>
+        <pc-nivel [nivel]="e.reading?.state ?? (e.reading ? 1 : 0)" modo="color" />
+        <button type="button" class="cerrar" (click)="elegir(null)" aria-label="Cerrar ficha"><i class="bx bx-x"></i></button>
+      </div>
+      <div class="est-b">
+        <div class="est-izq">
+          <div class="eyebrow">Resolución</div>
+          <div class="seg"><button type="button" [class.on]="escala() === 'HOURLY'" (click)="escala.set('HOURLY')">Horario</button>
+            <button type="button" [class.on]="escala() === 'DAILY'" (click)="escala.set('DAILY')">Diario</button></div>
+          @if (e.variables.length > 1) {
+            <div class="eyebrow">Variable</div>
+            <div class="seg"><button type="button" [class.on]="variable() === 'FLOW'" (click)="variableElegida.set('FLOW')">Caudal</button>
+              <button type="button" [class.on]="variable() === 'LEVEL'" (click)="variableElegida.set('LEVEL')">Nivel</button></div>
+          }
+          <div class="eyebrow">Ficha de la estación</div>
+          <dl class="filas">
+            <div><dt>Cuerpo de agua</dt><dd>{{ e.waterBodyType }} {{ e.waterBody }}</dd></div>
+            <div><dt>Región</dt><dd>{{ e.hydrographicRegion ?? '—' }}</dd></div>
+            <div><dt>Ubicación</dt><dd>{{ f.titulo(e.department) }} · {{ f.titulo(e.province) }}</dd></div>
+            <div><dt>Coordenadas</dt><dd class="num">{{ f.fmt(e.latitude, 4) }} · {{ f.fmt(e.longitude, 4) }}</dd></div>
+            @if (e.reading; as r) {
+              @if (r.flow != null) { <div><dt>Caudal</dt><dd class="num">{{ f.fmt(r.flow) }} m³/s</dd></div> }
+              @if (r.level != null) { <div><dt>Nivel</dt><dd class="num">{{ f.fmt(r.level) }} m</dd></div> }
+              <div><dt>Tendencia</dt><dd><pc-tendencia [valor]="r.trend" [texto]="true" /></dd></div>
+              @if (r.anomaly != null) { <div><dt>Anomalía</dt><dd class="num">{{ f.fmt(r.anomaly, 1) }} %</dd></div> }
+            }
+          </dl>
+        </div>
+        <div class="est-graf">
+          <div class="eyebrow">{{ variable() === 'FLOW' ? 'Caudal' : 'Nivel' }}{{ grafico() ? ' (' + grafico()!.unidad + ')' : '' }}</div>
+          @switch (estadoGrafico()) {
+            @case ('cargando') { <p class="vacio"><span class="spin"></span> Cargando hidrograma…</p> }
+            @case ('error') { <p class="vacio">No se pudo obtener el hidrograma; intente en unos minutos.</p> }
+            @case ('ok') {
+              <div [innerHTML]="grafico()!.svg | html"></div>
+              <div class="leg-graf"><span><i style="--c:#2563eb"></i>{{ escala() === 'DAILY' ? 'Promedio diario' : 'Dato horario' }}</span>
+                @if (grafico()!.umbrales) { <span><i style="--c:#d4c400"></i>Amarillo</span><span><i style="--c:#ffa500"></i>Naranja</span><span><i style="--c:#ff0000"></i>Rojo</span> }
+                @else { <span>Sin umbrales definidos</span> }</div>
+            }
+            @default { <p class="vacio">La estación no tiene datos recientes.</p> }
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  <div class="kpis">
+    <div><span class="eyebrow">Monitoreo hidrológico · todo el Perú</span><span>Reporte del {{ f.momento(H.ultimaLectura()) }} · todas las estaciones</span></div>
+    <div><span>Estaciones</span><b>{{ H.estaciones().length }}</b></div>
+    <div><span>Con dato reciente</span><b>{{ H.conDato() }}</b></div>
+    <div><span>Sobre umbral</span><b style="color:#dc2626">{{ H.sobreUmbral().length }}</b>
+      <span class="barra"><i [style.width]="barra(4)" style="background:#ff0000"></i><i [style.width]="barra(3)" style="background:#ffa500"></i><i [style.width]="barra(2)" style="background:#e5d500"></i></span></div>
+    <div><span>En ascenso</span><b>{{ H.enAscenso() }}</b></div>
+    <div><span>Caudal más alto</span>@if (H.caudalMasAlto(); as e) {<b>{{ f.fmt(e.reading!.flow) }} <small>m³/s</small></b><span>{{ e.stationName }}</span>} @else {<b>—</b>}</div>
+    <div><span>Anomalía media</span><b>{{ H.anomaliaMedia() == null ? '—' : f.fmt(H.anomaliaMedia(), 1) }} <small>%</small></b><span>Frente a la normal histórica</span></div>
+  </div>
+</div>

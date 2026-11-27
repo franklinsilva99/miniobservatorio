@@ -1,0 +1,35 @@
+<svg #svg class="lienzo" [attr.viewBox]="vbTexto()" preserveAspectRatio="xMidYMid meet" role="img" [attr.aria-label]="etiqueta()"
+     (wheel)="rueda($event)" (pointerdown)="bajar($event)" (pointermove)="mover($event)" (pointerup)="soltar($event)" (pointercancel)="soltar($event)">
+  <text x="14" y="300" [attr.font-size]="9" class="oceano" transform="rotate(-62 14 300)">Océano Pacífico</text>
+  @for (d of DEPS; track d.c) {
+    <path class="dep" [attr.d]="d.d" [attr.fill]="departamentos()[norm(d.n)]" fill-rule="evenodd"><title>{{ d.n }}</title></path>
+  }
+  @for (p of puntos(); track p.id) {
+    <g class="m" [class.sel]="p.id === seleccion()" [class.apagado]="p.apagado" [attr.data-id]="p.id">
+      <title>{{ p.titulo }}</title>
+      @switch (p.forma) {
+        @case ('aviso') {
+          <circle [attr.cx]="p.x" [attr.cy]="p.y" [attr.r]="9 * k()" class="halo" [attr.fill]="p.fondo" />
+          <circle [attr.cx]="p.x" [attr.cy]="p.y" [attr.r]="5.5 * k()" [attr.fill]="p.fondo" class="marca" />
+        }
+        @case ('pronostico') {
+          <rect [attr.x]="p.x - 4.5 * k()" [attr.y]="p.y - 4.5 * k()" [attr.width]="9 * k()" [attr.height]="9 * k()" [attr.rx]="2 * k()" [attr.fill]="p.fondo" class="marca" />
+        }
+        @default {
+          <circle [attr.cx]="p.x" [attr.cy]="p.y" [attr.r]="(p.id === seleccion() ? 6.5 : 4.6) * k()" [attr.fill]="p.fondo" class="marca" />
+        }
+      }
+      @if (valores() && p.valor) {
+        <text [attr.x]="p.x" [attr.y]="p.y - 8 * k()" [attr.font-size]="8.5 * k()" class="valor">{{ p.valor }}</text>
+      }
+    </g>
+  }
+  @if (elegido(); as p) {
+    <text [attr.x]="p.x" [attr.y]="p.y + 17 * k()" [attr.font-size]="9.5 * k()" class="etq">{{ p.titulo.split(' · ')[0] }}</text>
+  }
+</svg>
+<div class="zoom" role="group" aria-label="Zoom del mapa">
+  <button type="button" (click)="zoom(1 / 1.5)" aria-label="Acercar"><i class="bx bx-plus"></i></button>
+  <button type="button" (click)="zoom(1.5)" aria-label="Alejar"><i class="bx bx-minus"></i></button>
+  <button type="button" (click)="reiniciar()" aria-label="Ver todo el Perú" title="Ver todo el Perú"><i class="bx bx-world"></i></button>
+</div>

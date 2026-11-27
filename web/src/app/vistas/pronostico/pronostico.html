@@ -1,0 +1,69 @@
+<div class="pag">
+  <header class="card pag-h">
+    <a class="volver" routerLink="/" aria-label="Volver al inicio"><i class="bx bx-chevron-left"></i></a>
+    <div class="pag-titulo"><span class="eyebrow">Agua · PHISIS</span><h1>Pronóstico hidrológico</h1></div>
+    <div class="pag-herr">
+      <span class="dato">Estaciones con pronóstico <b>{{ H.pronosticos().length }}</b></span>
+      @if (sobreUmbral()) { <span class="dato dato--alerta"><b>{{ sobreUmbral() }}</b> sobre umbral</span> }
+    </div>
+  </header>
+
+  <div class="pag-cuerpo" [class.con-panel]="sel()">
+    <aside class="lateral">
+      <div class="tabs"><button type="button" class="on">Estaciones</button></div>
+      <div class="lateral-b">
+        <div class="lista">
+          @for (p of H.pronosticos(); track p.stationCode) {
+            <button type="button" class="item" [class.on]="sel() === p" (click)="elegir(p.stationCode)">
+              <span class="txt"><b>{{ f.titulo(p.stationName) }}</b><span>{{ f.titulo(p.waterBody) }} · {{ f.titulo(p.department) }}</span>
+                <span>Del {{ f.dia(p.issueDate) }} al {{ f.dia(p.endDate) }}</span></span>
+              <pc-nivel [nivel]="p.level" />
+            </button>
+          } @empty { <p class="vacio">No hay pronósticos vigentes.</p> }
+        </div>
+      </div>
+    </aside>
+
+    <div class="mapa-zona">
+      <pc-mapa [marcadores]="marcadores()" [seleccion]="sel() ? 'p-' + sel()!.stationCode : null"
+               etiqueta="Mapa de estaciones con pronóstico hidrológico" (elegir)="elegir($event.slice(2))" />
+      <div class="flotante">
+        <h3>Pronóstico vigente</h3>
+        <span class="muted">Promedio de los modelos hidrológicos; el nivel indica si algún día supera su umbral.</span>
+        @if (!sel()) { <span class="muted">Toca una estación para ver su serie.</span> }
+      </div>
+      <div class="leyenda">
+        @for (n of [1, 2, 3, 4]; track n) { <span><i class="cuadro" [style.background]="f.NIVELES[n].bg"></i>{{ f.NIVELES[n].nombre }}</span> }
+      </div>
+    </div>
+
+    @if (sel(); as p) {
+      <aside class="panel-der" aria-label="Pronóstico de la estación">
+        <div class="panel-der-h">
+          <div><span class="eyebrow">Estación</span><h2 class="rio">{{ p.stationName }}</h2><span class="muted">{{ f.titulo(p.waterBody) }} · {{ f.titulo(p.department) }}</span></div>
+          <button type="button" class="cerrar" (click)="elegir(null)" aria-label="Cerrar"><i class="bx bx-x"></i></button>
+        </div>
+        <div class="panel-der-b">
+          <div class="chips"><pc-nivel [nivel]="p.level" /><span class="muted">Emisión del {{ f.dia(p.issueDate) }}</span></div>
+          @if (serie()?.error) {
+            <p class="vacio">No se pudo obtener la serie; intente en unos minutos.</p>
+          } @else if (grafico(); as g) {
+            <div class="eyebrow">{{ serie()!.s!.variable === 'FLOW' ? 'Caudal' : 'Nivel' }} ({{ f.unidad(serie()!.s!.unit) }})</div>
+            <div [innerHTML]="g | html"></div>
+            <div class="leg-graf"><span><i style="--c:#2563eb"></i>Observado</span><span><i class="dash" style="--c:#0049b9"></i>Pronóstico</span>
+              <span><i class="banda" style="--c:#0049b9"></i>Mín – máx de modelos</span></div>
+            <table class="tabla">
+              <thead><tr><th>Día</th><th class="der">Promedio</th><th class="der">Mín</th><th class="der">Máx</th><th>Nivel</th></tr></thead>
+              <tbody>@for (d of dias(); track d.date) {
+                <tr style="cursor:default"><td>{{ f.dia(d.date) }}</td><td class="der num">{{ f.fmt(d.mean) }}</td><td class="der num">{{ f.fmt(d.min) }}</td>
+                  <td class="der num">{{ f.fmt(d.max) }}</td><td><pc-nivel [nivel]="d.level ?? 1" /></td></tr>
+              }</tbody>
+            </table>
+          } @else {
+            <p class="vacio"><span class="spin"></span> Cargando la serie…</p>
+          }
+        </div>
+      </aside>
+    }
+  </div>
+</div>

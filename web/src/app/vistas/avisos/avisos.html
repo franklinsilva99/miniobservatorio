@@ -1,0 +1,110 @@
+<div class="pag">
+  <header class="card pag-h">
+    <a class="volver" routerLink="/" aria-label="Volver al inicio"><i class="bx bx-chevron-left"></i></a>
+    <div class="pag-titulo"><span class="eyebrow">Gestión de riesgo · Avisos</span><h1>Avisos hidrológicos</h1></div>
+    <div class="pag-herr">
+      <span class="dato">Vigentes <b>{{ H.avisos().length }}</b></span>
+      @if (H.avisos()[0]; as a) { <pc-nivel [nivel]="a.level" class="grande" /> }
+    </div>
+  </header>
+
+  <div class="pag-cuerpo" [class.con-panel]="sel()">
+    <aside class="lateral">
+      <div class="tabs"><button type="button" class="on">Avisos</button></div>
+      <div class="lateral-b">
+        <div class="celdas">
+          <div><span>Avisos</span><b>{{ H.avisos().length }}</b></div>
+          <div><span>En mapa</span><b>{{ H.avisos().length }}</b></div>
+          <div><span>Departamentos</span><b>{{ departamentos() }}</b></div>
+        </div>
+        <div class="eyebrow">Avisos publicados</div>
+        <div class="lista">
+          @for (a of H.avisos(); track a.id) {
+            <button type="button" class="item" [class.on]="sel()?.id === a.id" (click)="elegir(a)">
+              <span class="punto" [style.--lv-bg]="f.estilo(a.level).bg"></span>
+              <span class="txt"><b class="az">Río {{ f.titulo(a.waterBody) }}</b><span>{{ f.titulo(a.stationName) }} · {{ f.titulo(a.department) }}</span>
+                <span>{{ a.startDate }} → {{ a.endDate }}</span></span>
+              <pc-nivel [nivel]="a.level" />
+            </button>
+          } @empty { <p class="vacio">No hay avisos hidrológicos vigentes.</p> }
+        </div>
+        <p class="vacio">Toca un aviso o un punto del mapa para ver la última lectura del río.</p>
+      </div>
+    </aside>
+
+    <div class="mapa-zona">
+      <pc-mapa [marcadores]="marcadores()" [departamentos]="relleno()" [seleccion]="sel() ? 'a-' + sel()!.id : null"
+               etiqueta="Mapa de avisos hidrológicos" (elegir)="elegirMarcador($event)" />
+      <div class="leyenda">
+        @for (x of H.avisosPorNivel(); track x.n) {
+          <span><i class="bx bx-broadcast" [style.color]="f.NIVELES[x.n].bg === '#ffff00' ? '#c9b800' : f.NIVELES[x.n].bg"></i>{{ f.NIVELES[x.n].nombre }} {{ x.c }}</span>
+        }
+      </div>
+    </div>
+
+    @if (sel(); as a) {
+      <aside class="panel-der" aria-label="Detalle del aviso">
+        <div class="panel-der-h">
+          <div><span class="eyebrow">Aviso N.° {{ a.number }}</span><h2 class="rio">Río {{ f.titulo(a.waterBody) }}</h2></div>
+          <button type="button" class="cerrar" (click)="elegir(null)" aria-label="Cerrar detalle"><i class="bx bx-x"></i></button>
+        </div>
+        <div class="panel-der-b">
+          <div class="chips"><pc-nivel [nivel]="a.level" /><span class="estado-av" [class.fin]="a.status !== 'Vigente'">{{ a.status }}</span></div>
+          <p class="titulo-av">{{ a.title }}</p>
+          @if (detalle()?.d; as d) {
+            <div class="lectura">
+              <div><span>Última lectura</span><b class="num">{{ f.fmt(d.lastReading?.value) }} <small>{{ f.unidad(d.unit) }}</small></b></div>
+              <div><span>Tendencia</span><b>@if (a.status === 'Vigente' && lecturaEstacion()) {<pc-tendencia [valor]="lecturaEstacion()!.trend" [texto]="true" />} @else {—}</b></div>
+              <small>Registro {{ d.lastReading?.date ?? '—' }}</small>
+            </div>
+            <dl class="filas">
+              <div><dt>Estación</dt><dd>{{ f.titulo(d.stationName) }}</dd></div>
+              <div><dt>Departamento</dt><dd>{{ f.titulo(d.department) }}</dd></div>
+              <div><dt>Ubicación</dt><dd>{{ f.titulo(d.province) }} · {{ f.titulo(d.district) }}</dd></div>
+              <div><dt>Inicio</dt><dd>{{ a.startDate }}</dd></div>
+              <div><dt>Fin</dt><dd>{{ a.endDate }}</dd></div>
+              <div><dt>Plazo</dt><dd>{{ d.term ?? '—' }}</dd></div>
+              <div><dt>Tipo</dt><dd>{{ d.direction === 'VACIANTE' ? 'Vaciante (descenso)' : 'Avenida (crecida)' }}</dd></div>
+            </dl>
+            @if (d.hazard) { <div class="bloque" [style.--tinte]="f.estilo(a.level).bg"><b>Peligro</b>{{ d.hazard }}</div> }
+            @if (grafico(); as g) {
+              <div class="eyebrow">Hidrograma al emitir el aviso</div>
+              <div [innerHTML]="g | html"></div>
+            }
+            @for (t of d.description; track $index) { <p class="desc">{{ t }}</p> }
+            @if (d.recommendation) { <div class="bloque"><b>Recomendación</b>{{ d.recommendation }}</div> }
+            @if (d.populatedCenters.length) {
+              <details class="centros"><summary>Centros poblados de posible afectación ({{ d.populatedCenters.length }})</summary>
+                <ul>@for (c of d.populatedCenters; track $index) {<li>{{ f.titulo(c.name) }} <span class="muted">· {{ f.titulo(c.district) }}</span></li>}</ul></details>
+            }
+          } @else if (detalle()) {
+            <p class="vacio"><span class="spin"></span> Cargando el detalle del aviso…</p>
+          }
+        </div>
+      </aside>
+    }
+  </div>
+
+  <section class="card historico" aria-label="Histórico de avisos">
+    <div class="hist-h">
+      <div><span class="eyebrow">Histórico</span><h2>Avisos finalizados en {{ anio() }}</h2></div>
+      <select id="anio-historico" [value]="anio()" (change)="anio.set(+$any($event.target).value)" aria-label="Año">
+        @for (y of anios; track y) { <option [value]="y" [selected]="y === anio()">{{ y }}</option> }
+      </select>
+    </div>
+    @if (historico().cargando) {
+      <p class="vacio" style="padding:14px 16px"><span class="spin"></span> Cargando avisos de {{ anio() }}…</p>
+    } @else {
+      <div class="tabla-env"><table class="tabla">
+        <thead><tr><th>N.°</th><th>Río</th><th>Estación</th><th>Departamento</th><th>Nivel</th><th>Inicio</th><th>Fin</th></tr></thead>
+        <tbody>
+          @for (a of historico().l; track a.id) {
+            <tr [class.on]="sel()?.id === a.id" (click)="elegir(a)">
+              <td class="num">{{ a.number }}</td><td>{{ f.titulo(a.waterBody) }}</td><td>{{ f.titulo(a.stationName) }}</td>
+              <td>{{ f.titulo(a.department) }}</td><td><pc-nivel [nivel]="a.level" /></td><td class="num">{{ f.corta(a.startDate) }}</td><td class="num">{{ f.corta(a.endDate) }}</td></tr>
+          } @empty { <tr><td colspan="7" class="muted">Sin avisos finalizados en {{ anio() }}.</td></tr> }
+        </tbody>
+      </table></div>
+    }
+  </section>
+</div>
