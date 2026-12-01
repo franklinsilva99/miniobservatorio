@@ -6,7 +6,7 @@ Portal público que reemplaza al frontend estático de `../portal/`, con el dise
 
 - Angular 21 con páginas generadas de antemano (`outputMode: static`): el resultado son archivos que sirve nginx, sin servidor Node.
 - Datos en el navegador desde la API del mismo dominio (`/api/...`), consulta cada 2 min y última copia guardada en el navegador.
-- Mapa departamental del Perú propio con zoom y desplazamiento, y gráficos en SVG: sin librerías ni teselas externas.
+- Mapa con MapLibre sobre un mapa base del Perú servido por el propio portal (OpenStreetMap en `public/mapa`, ver `tools/mapa-base.md`) y límites del INEI; gráficos en SVG. Sin teselas ni servicios de terceros.
 - Producción: `nginx/portal.conf` (TLS, caché que sirve lo último válido, límite por IP).
 - Documento completo: arquitectura del portal público (artifact "Portal público PHISIS").
 
@@ -34,6 +34,6 @@ Meteorología aparecerá cuando su sistema publique su API (`src/app/core/produc
 ## Estructura
 
 - `core/`: datos de la API, modelo y estado del portal.
-- `geo/peru.ts`: límites departamentales (INEI) proyectados.
-- `ui/`: formato, mapa, gráficos y etiquetas.
+- `public/mapa`, `public/geo`: mapa base, fuentes, íconos y límites departamentales.
+- `ui/`: formato, mapa (`mapa.ts`, `mapa-estilo.ts`), gráficos y etiquetas.
 - `vistas/`: inicio, monitoreo, avisos y pronóstico.

@@ -48,7 +48,7 @@
   </div>
 </ng-template>
 
-@if (H.disponibles().length) {
+@if (H.disponibles().length && conAccesos()) {
   <nav class="ps" aria-label="Accesos directos">
     <span class="ps__heading" aria-hidden="true"><i class="bx bxs-zap"></i><span>Accesos directos</span></span>
     <ul class="ps__list">

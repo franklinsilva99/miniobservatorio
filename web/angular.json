@@ -54,10 +54,14 @@
             "styles": [
               "@fontsource-variable/roboto/index.css",
               "boxicons/css/boxicons.min.css",
+              "maplibre-gl/dist/maplibre-gl.css",
               "src/styles.scss"
             ],
             "server": "src/main.server.ts",
-            "outputMode": "static"
+            "outputMode": "static",
+            "allowedCommonJsDependencies": [
+              "maplibre-gl"
+            ]
           },
           "configurations": {
             "production": {

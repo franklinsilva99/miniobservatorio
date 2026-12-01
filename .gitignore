@@ -24,3 +24,6 @@ desktop.ini
 web/node_modules/
 web/dist/
 web/.angular/
+
+# Mapa base, contexto y relieve (≈250 MB): se generan con web/tools/mapa-base.md, no se suben.
+web/public/mapa/*.pmtiles

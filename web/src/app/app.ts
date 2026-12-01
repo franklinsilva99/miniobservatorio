@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, afterNextRender, inject, signal } from '@angular/core';
+import { Component, afterNextRender, inject, signal, computed } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -24,8 +24,11 @@ export class App {
   protected readonly menu = signal(false);
   protected readonly anio = new Date().getFullYear();
   private readonly router = inject(Router);
-  protected readonly enHidrologia = toSignal(this.router.events.pipe(
-    filter(e => e instanceof NavigationEnd), map(e => (e as NavigationEnd).urlAfterRedirects.startsWith('/hidrologia'))), { initialValue: false });
+  private readonly url = toSignal(this.router.events.pipe(
+    filter(e => e instanceof NavigationEnd), map(e => (e as NavigationEnd).urlAfterRedirects)), { initialValue: '' });
+  protected readonly enHidrologia = computed(() => this.url().startsWith('/hidrologia'));
+  /** En Avisos el mapa ocupa la pantalla, como en el observatorio: los accesos directos quedan en el inicio y las demás páginas. */
+  protected readonly conAccesos = computed(() => !this.url().startsWith('/hidrologia/avisos'));
 
   constructor() {
     afterNextRender(() => {

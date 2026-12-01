@@ -172,13 +172,14 @@ footer .container{display:flex;gap:8px 24px;justify-content:space-between;flex-w
 .pag-titulo .eyebrow{color:var(--nav-ink)}
 .pag-titulo h1{margin:0;font:800 15px/1.2 var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
 .pag-herr{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.pag-cuerpo{display:grid;grid-template-columns:300px minmax(0,1fr);border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface);min-height:620px}
+/* Alto del mapa: lo que queda de la pantalla bajo la cabecera, como el observatorio, para ver el Perú completo. */
+.pag-cuerpo{--alto:clamp(560px,calc(100dvh - 190px),980px);display:grid;grid-template-columns:300px minmax(0,1fr);border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface);min-height:var(--alto)}
 .pag-cuerpo.con-panel{grid-template-columns:300px minmax(0,1fr) 340px}
-.lateral{border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0;max-height:760px}
+.lateral{border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0;max-height:var(--alto)}
 .lateral-b{padding:14px;display:grid;gap:14px;align-content:start;overflow-y:auto}
-.mapa-zona{position:relative;min-height:620px}
+.mapa-zona{position:relative;min-height:var(--alto)}
 .mapa-zona pc-mapa{position:absolute;inset:0}
-.panel-der{border-left:1px solid var(--line);overflow-y:auto;max-height:760px;min-width:0}
+.panel-der{border-left:1px solid var(--line);overflow-y:auto;max-height:var(--alto);min-width:0}
 .panel-der-h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;padding:12px 14px;border-bottom:1px solid var(--line)}
 .panel-der-b{padding:14px;display:grid;gap:12px}
 .cerrar{width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--line);border-radius:4px;background:var(--surface);cursor:pointer;color:var(--ink);font-size:18px;flex:none}
