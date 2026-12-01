@@ -66,6 +66,8 @@ export interface AvisoDetalle {
   /** Peligro de cada nivel (moderada, fuerte, extrema) para el selector de la página del aviso. */
   levels: { level: Nivel; danger: string }[];
   recommendation: string | null;
+  /** Fin del eje del hidrograma (23:00 del día de inicio, como PHISIS): deja ver el tramo sin datos nuevos. */
+  axisEnd: string | null;
   series: { date: string; value: number | null }[];
   populatedCenters: { name: string; district: string | null; province: string | null; department: string | null;
     latitude: number | null; longitude: number | null }[];

@@ -1,7 +1,8 @@
 /* Hidrograma del aviso como el observatorio: franjas de color por umbral según el sentido (avenida o vaciante), la serie
    guardada al emitirlo y la tabla «Lectura del periodo». */
 import { AvisoDetalle, Umbrales } from '../../core/modelo';
-import { chart, Franja, marcas } from '../../ui/graficos';
+import { chart, Franja, marcas, Medidas } from '../../ui/graficos';
+import { PuntoFlotante } from '../../ui/grafico-flotante';
 import { esc, fmt, leerIso, titulo, unidad } from '../../ui/util';
 
 /** Colores de las franjas y de la leyenda (amarillo, naranja y rojo oficiales). */
@@ -21,21 +22,63 @@ export function tituloHidrograma(d: AvisoDetalle): string {
   return `Hidrograma de ${d.variable === 'FLOW' ? 'caudal' : 'nivel'} del ${titulo(d.waterBody)}`;
 }
 
-/** SVG del hidrograma; null si el aviso no guardó serie. */
-export function graficoAviso(d: AvisoDetalle): string | null {
-  if (!d.series.length) return null;
-  const fechas = d.series.map(p => leerIso(p.date));
-  const et = fechas.map(x => x.toLocaleString('es-PE', { timeZone: 'America/Lima', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }));
+const HORA = 3_600_000;
+const TZ = 'America/Lima';
+
+/**
+ * Serie en una rejilla horaria real, como el eje de tiempo de PHISIS: cada dato cae en su hora, el eje llega hasta el fin
+ * de eje del aviso (aunque no haya datos nuevos) y los datos se unen aunque haya horas sin lectura (estaciones
+ * convencionales con un dato al día).
+ */
+export function rejillaHoraria(d: AvisoDetalle): { v: (number | null)[]; xl: [number, string][]; ultimo: number; t0: number } | null {
+  const pts = d.series.map(p => ({ t: leerIso(p.date).getTime(), v: p.value })).filter(p => Number.isFinite(p.t));
+  if (!pts.length) return null;
+  const t0 = Math.min(...pts.map(p => p.t));
+  const tDatos = Math.max(...pts.map(p => p.t));
+  const tFin = Math.max(tDatos, d.axisEnd ? leerIso(d.axisEnd).getTime() : tDatos);
+  const n = Math.round((tFin - t0) / HORA) + 1;
+  const v: (number | null)[] = Array(n).fill(null);
+  pts.forEach(p => { if (p.v != null) v[Math.round((p.t - t0) / HORA)] = p.v; });
+  const hora = (i: number) => new Date(t0 + i * HORA);
+  const dias = v.map((_, i) => i).filter(i => hora(i).toLocaleString('es-PE', { timeZone: TZ, hour: '2-digit', hour12: false }) === '00');
+  const xl: [number, string][] = dias.length >= 2
+    ? marcas(dias.map(i => hora(i).toLocaleDateString('es-PE', { timeZone: TZ, day: '2-digit', month: 'short' })), 6).map(([k, t]) => [dias[k], t])
+    : marcas(v.map((_, i) => hora(i).toLocaleString('es-PE', { timeZone: TZ, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })), 4);
+  return { v, xl, ultimo: Math.round((tDatos - t0) / HORA), t0 };
+}
+
+/** Hidrograma listo para el recuadro flotante: SVG, escalas y, por cada dato, fecha, valor y umbrales. */
+export interface HidrogramaSvg { svg: string; medidas: Medidas; puntos: PuntoFlotante[]; }
+
+/** «domingo, 29 de noviembre de 2026, 3:00 p. m.», como el observatorio. */
+const fechaLarga = (t: number) => new Date(t).toLocaleString('es-PE', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long',
+  year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true });
+
+/** null si el aviso no guardó serie. */
+export function graficoAviso(d: AvisoDetalle): HidrogramaSvg | null {
+  const r = rejillaHoraria(d);
+  if (!r) return null;
   const u = d.thresholds;
   const var_ = d.variable === 'FLOW' ? 'Caudal' : 'Nivel';
-  return chart({
-    ser: [{ v: d.series.map(p => p.value), c: '#1e3a8a', w: 2.4, hueco: 12 }],
+  let medidas: Medidas | undefined;
+  const svg = chart({
+    medir: m => (medidas = m),
+    ser: [{ v: r.v, c: '#1e3a8a', w: 2.4, hueco: Infinity, pts: true }],
     franjas: franjas(u, d.direction === 'VACIANTE'),
     thr: !u && d.redThreshold != null ? [{ v: d.redThreshold, c: COLOR_FRANJA.red, l: 'Umbral rojo' }] : [],
     incluir: u ? [u.yellow, u.orange, u.red] : [d.redThreshold],
-    xl: marcas(et, 3), w: 360, h: 240, ytit: esc(`${var_} (${unidad(d.unit)})`),
+    corte: r.ultimo < r.v.length - 1 ? r.ultimo : null,
+    xl: r.xl, w: 360, h: 240, ytit: esc(`${var_} (${unidad(d.unit)})`),
     aria: esc(`${tituloHidrograma(d)}, aviso ${d.number}`),
   });
+  if (!medidas) return null;
+  const un = unidad(d.unit);
+  const umbrales = u ? [{ t: 'Umbral amarillo', v: `${fmt(u.yellow)} ${un}`, c: COLOR_FRANJA.yellow },
+    { t: 'Umbral naranja', v: `${fmt(u.orange)} ${un}`, c: COLOR_FRANJA.orange },
+    { t: 'Umbral rojo', v: `${fmt(u.red)} ${un}`, c: COLOR_FRANJA.red }] : [];
+  const puntos = r.v.flatMap((v, i): PuntoFlotante[] => v == null ? [] : [{ i, v, fecha: fechaLarga(r.t0 + i * HORA),
+    filas: [{ t: var_, v: `${fmt(v)} ${un}`, fuerte: true }, ...umbrales] }]);
+  return { svg, medidas, puntos };
 }
 
 export interface FilaLectura { t: string; v: string; c?: string; }

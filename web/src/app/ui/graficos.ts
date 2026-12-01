@@ -4,6 +4,8 @@ import { NIVELES, fmt } from './util';
 
 export interface SerieSvg { v: (number | null)[]; c: string; w?: number; dash?: boolean; pts?: boolean; hueco?: number; }
 export interface Umbral { v: number; c: string; l: string; }
+/** Escalas del gráfico en unidades del viewBox, para ubicar encima un recuadro flotante (ver hidrograma-aviso). */
+export interface Medidas { W: number; H: number; X: (i: number) => number; Y: (v: number) => number; top: number; bottom: number; }
 /** Franja de fondo entre dos valores (null = hasta el borde del eje), como las del hidrograma del observatorio. */
 export interface Franja { de: number | null; a: number | null; c: string; }
 
@@ -11,9 +13,10 @@ export interface Franja { de: number | null; a: number | null; c: string; }
  * Gráfico de líneas con umbrales, banda (mínimo–máximo) y línea vertical de corte (hoy).
  * xl: etiquetas del eje X [índice, texto]; incluir: valores que el eje debe abarcar (umbrales).
  */
-export function chart({ ser, thr = [], band = null, corte = null, xl = [], w = 640, h = 230, aria = "", incluir = [], dec = 2, franjas = [], ytit = '' }:
+export function chart({ ser, thr = [], band = null, corte = null, xl = [], w = 640, h = 230, aria = "", incluir = [], dec = 2, franjas = [], ytit = '', medir }:
   { ser: SerieSvg[]; thr?: Umbral[]; band?: ([number, number] | null)[] | null; corte?: number | null; xl?: [number, string][];
-    w?: number; h?: number; aria?: string; incluir?: (number | null)[]; dec?: number; franjas?: Franja[]; ytit?: string }): string {
+    w?: number; h?: number; aria?: string; incluir?: (number | null)[]; dec?: number; franjas?: Franja[]; ytit?: string;
+    medir?: (m: Medidas) => void }): string {
   const W = w, H = h, P = { l: ytit ? 62 : 54, r: 14, t: 14, b: 26 };
   const n = Math.max(2, ...ser.map(s => s.v.length));
   const all: number[] = [];
@@ -25,6 +28,7 @@ export function chart({ ser, thr = [], band = null, corte = null, xl = [], w = 6
   let mn = Math.min(...all), mx = Math.max(...all);
   const pad = (mx - mn) * .12 || 1; mn -= pad; mx += pad;
   const X = (i: number) => P.l + i * (W - P.l - P.r) / (n - 1), Y = (v: number) => P.t + (mx - v) * (H - P.t - P.b) / (mx - mn);
+  medir?.({ W, H, X, Y, top: P.t, bottom: H - P.b });
   let g = '';
   franjas.forEach(z => {
     const y1 = Y(Math.min(mx, z.a ?? mx)), y2 = Y(Math.max(mn, z.de ?? mn));

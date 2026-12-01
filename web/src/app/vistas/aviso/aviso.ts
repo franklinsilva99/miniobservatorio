@@ -6,7 +6,8 @@ import { HidroService } from '../../core/hidro.service';
 import { marcadorAviso } from '../../core/marcadores';
 import { AvisoDetalle, AvisoPublico } from '../../core/modelo';
 import { EtiquetaNivel, EtiquetaTendencia } from '../../ui/etiquetas';
-import { HtmlPipe } from '../../ui/html.pipe';
+import { GraficoFlotante } from '../../ui/grafico-flotante';
+import { AcercaAvisos } from '../../ui/acerca-avisos';
 import { Mapa, Marcador } from '../../ui/mapa';
 import { estilo, fmt, titulo, unidad } from '../../ui/util';
 import { COLOR_FRANJA, graficoAviso, lecturaPeriodo, registro, tituloHidrograma } from '../avisos/hidrograma-aviso';
@@ -22,7 +23,7 @@ type Carga = { estado: 'cargando' | 'ok' | 'error'; d?: AvisoDetalle };
  */
 @Component({
   selector: 'pc-aviso',
-  imports: [RouterLink, Mapa, EtiquetaNivel, EtiquetaTendencia, HtmlPipe],
+  imports: [RouterLink, Mapa, EtiquetaNivel, EtiquetaTendencia, GraficoFlotante, AcercaAvisos],
   templateUrl: './aviso.html',
   styleUrl: './aviso.scss',
 })

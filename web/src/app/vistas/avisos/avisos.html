@@ -1,21 +1,24 @@
 <div class="pag">
   <header class="card pag-h">
     <a class="volver" routerLink="/" aria-label="Volver al inicio"><i class="bx bx-chevron-left"></i></a>
-    <div class="pag-titulo"><span class="eyebrow">Gestión de riesgo · Avisos</span><h1>Avisos hidrológicos</h1></div>
+    <div class="pag-titulo"><span class="eyebrow">Gestión de riesgo · Avisos</span><h1>Avisos hidrológicos <pc-acerca-avisos /></h1></div>
     <div class="pag-herr">
       <span class="dato">Vigentes <b>{{ H.avisos().length }}</b></span>
       @if (H.avisos()[0]; as a) { <pc-nivel [nivel]="a.level" class="grande" /> }
     </div>
   </header>
 
-  <div class="pag-cuerpo" [class.con-panel]="sel()">
+  <div class="pag-cuerpo" [class.con-panel]="sel()" [class.ver-mapa]="vista() === 'mapa'">
     <aside class="lateral">
-      <div class="tabs"><button type="button" class="on">Avisos</button></div>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" [class.on]="vista() === 'lista'" (click)="vista.set('lista')">Avisos</button>
+        <button type="button" role="tab" class="solo-movil" [class.on]="vista() === 'mapa'" (click)="vista.set('mapa')">Mapa</button>
+      </div>
       <div class="lateral-b">
         <div class="celdas">
           <div><span>Avisos</span><b>{{ H.avisos().length }}</b></div>
           <div><span>En mapa</span><b>{{ H.avisos().length }}</b></div>
-          <div><span>Departamentos</span><b>{{ departamentos() }}</b></div>
+          <div><span>Regiones</span><b>{{ departamentos() }}</b></div>
         </div>
         <div class="eyebrow">Avisos publicados</div>
         <div class="lista">

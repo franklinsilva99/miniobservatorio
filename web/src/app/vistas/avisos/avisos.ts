@@ -6,6 +6,7 @@ import { HidroService } from '../../core/hidro.service';
 import { marcadorAviso, sinNulos } from '../../core/marcadores';
 import { AvisoDetalle, AvisoPublico } from '../../core/modelo';
 import { EtiquetaNivel, EtiquetaTendencia } from '../../ui/etiquetas';
+import { AcercaAvisos } from '../../ui/acerca-avisos';
 import { Mapa } from '../../ui/mapa';
 import { NIVELES, corta, estilo, fmt, leerFecha, momento, norm, titulo, unidad } from '../../ui/util';
 import { registro } from './hidrograma-aviso';
@@ -14,7 +15,7 @@ import { registro } from './hidrograma-aviso';
  *  El detalle completo (hidrograma, peligro, áreas) está en la página del aviso (/hidrologia/avisos/:id). */
 @Component({
   selector: 'pc-avisos',
-  imports: [Mapa, RouterLink, EtiquetaNivel, EtiquetaTendencia],
+  imports: [Mapa, RouterLink, EtiquetaNivel, EtiquetaTendencia, AcercaAvisos],
   templateUrl: './avisos.html',
   styleUrl: './avisos.scss',
 })
@@ -35,6 +36,8 @@ export class Avisos {
   /** Avisos pasados como el observatorio: los más recientes primero, de 8 en 8 en dos columnas. */
   private static readonly POR_PAGINA = 8;
   protected readonly pagina = signal(1);
+  /** En celular, como el observatorio: pestañas Avisos y Mapa (en pantalla ancha se ven juntos). */
+  protected readonly vista = signal<'lista' | 'mapa'>('lista');
   private readonly pasados = computed(() => [...this.historico().l].sort((a, b) =>
     (leerFecha(b.startDate)?.getTime() ?? 0) - (leerFecha(a.startDate)?.getTime() ?? 0) || b.number - a.number));
   protected readonly paginas = computed(() => Math.max(1, Math.ceil(this.pasados().length / Avisos.POR_PAGINA)));
@@ -73,6 +76,7 @@ export class Avisos {
   }
 
   elegirMarcador(id: string): void {
+    this.vista.set('lista');
     this.router.navigate([], { queryParams: { aviso: id.slice(2) }, replaceUrl: true });
   }
 }

@@ -2,7 +2,7 @@
   <header class="card pag-h">
     <a class="volver" routerLink="/hidrologia/avisos" aria-label="Volver a los avisos"><i class="bx bx-chevron-left"></i></a>
     <div class="pag-titulo">
-      <span class="eyebrow">Avisos hidrológicos · Aviso N.° {{ d()?.number ?? publico()?.number ?? '' }}</span>
+      <span class="eyebrow">Avisos hidrológicos · Aviso N.° {{ d()?.number ?? publico()?.number ?? '' }} · <pc-acerca-avisos /></span>
       <h1>@if (d(); as d) { {{ f.rio(d.waterBody) }} · {{ f.titulo(d.stationName) }} } @else { Aviso hidrológico }</h1>
     </div>
     @if (d(); as d) {
@@ -92,7 +92,7 @@
         @if (grafico(); as g) {
           <figure class="hidro">
             <figcaption><b>{{ f.tituloHidrograma(d) }}</b><span>Estación {{ f.titulo(d.stationName) }}</span></figcaption>
-            <div [innerHTML]="g | html"></div>
+            <pc-grafico-flotante [svg]="g.svg" [medidas]="g.medidas" [puntos]="g.puntos" />
             <div class="hidro-ley">
               @if (d.thresholds) {
                 <span><i [style.background]="f.COLOR_FRANJA.yellow"></i>Umbral amarillo</span>
