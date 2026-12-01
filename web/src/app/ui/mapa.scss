@@ -22,3 +22,8 @@
   .mk-valor { bottom: calc(100% + 2px); font-size: 10.5px; color: var(--ink); text-shadow: 0 0 3px var(--map-halo), 0 0 3px var(--map-halo); }
   .maplibregl-ctrl-attrib { font-size: 10px; }
 }
+:host ::ng-deep {
+  .mk-centro { width: 18px; height: 18px; border-radius: 3px; border-color: #ffffff; background: #1d4ed8; color: #ffffff; font-size: 11px; box-shadow: 0 1px 3px rgb(0 0 0 / .35); }
+  .mk-centro.sel { width: 22px; height: 22px; font-size: 13px; }
+  .mk-centro .mk-valor { color: #ffffff; background: #1f2937; padding: 1px 5px; border-radius: 3px; text-shadow: none; text-transform: uppercase; font-size: 10px; letter-spacing: .03em; }
+}

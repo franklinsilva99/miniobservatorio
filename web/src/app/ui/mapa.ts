@@ -13,12 +13,12 @@ import { norm } from './util';
 /** El protocolo pmtiles se registra una sola vez para todos los mapas. */
 let protocolo = false;
 
-/** Marcador: punto de monitoreo (círculo), aviso (antena, como el observatorio) o pronóstico (cuadrado). */
+/** Marcador: punto de monitoreo (círculo), aviso (antena, como el observatorio), pronóstico (cuadrado) o centro poblado (casa). */
 export interface Marcador {
   id: string;
   lat: number;
   lon: number;
-  forma: 'punto' | 'aviso' | 'pronostico';
+  forma: 'punto' | 'aviso' | 'pronostico' | 'centro';
   fondo: string;
   titulo: string;
   valor?: string;
@@ -41,6 +41,8 @@ export class Mapa {
   readonly seleccion = input<string | null>(null);
   readonly valores = input(false);
   readonly etiqueta = input('Mapa del Perú');
+  /** Encuadre inicial [oeste, sur, este, norte] en lugar de todo el Perú (p. ej. la estación y sus centros poblados). */
+  readonly encuadre = input<[number, number, number, number] | null>(null);
   readonly elegir = output<string>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -51,6 +53,8 @@ export class Mapa {
   private base = false;
   private deps?: FeatureCollection;
   private puestos: Marker[] = [];
+  /** La persona ya movió el mapa: no se vuelve a encuadrar solo. */
+  private tocado = false;
 
   constructor() {
     afterNextRender(() => this.crear());
@@ -58,6 +62,7 @@ export class Mapa {
     effect(() => this.pintar(this.marcadores(), this.seleccion(), this.valores()));
     effect(() => this.resaltar(this.departamentos()));
     effect(() => this.enfocar(this.seleccion()));
+    effect(() => { if (this.encuadre() && !this.tocado) this.encuadrar(); });
     effect(() => {
       const oscuro = this.tema.oscuro();
       if (this.mapa && this.deps) this.mapa.setStyle(estiloMapa(oscuro, this.base, this.deps));
@@ -78,7 +83,7 @@ export class Mapa {
     const mapa = new gl.Map({
       container: this.lienzo().nativeElement,
       style: estiloMapa(this.tema.oscuro(), base, deps),
-      bounds: PERU,
+      bounds: this.encuadre() ?? PERU,
       fitBoundsOptions: { padding: 20 },
       maxBounds: LIMITES,
       attributionControl: { compact: true },
@@ -98,13 +103,12 @@ export class Mapa {
       mapa.addImage(IMAGEN_CAJA, imagen, opciones);
     });
     /* Hasta que la persona mueva el mapa o elija algo, el Perú se mantiene completo aunque cambie el tamaño. */
-    let tocado = false;
-    mapa.on('movestart', e => { if ((e as { originalEvent?: Event }).originalEvent) tocado = true; });
+    mapa.on('movestart', e => { if ((e as { originalEvent?: Event }).originalEvent) this.tocado = true; });
     this.mapa = mapa;
     /* El contenedor cambia de tamaño con el panel de detalle o la pantalla completa, no solo con la ventana. */
     const vigia = new ResizeObserver(() => {
       mapa.resize();
-      if (!tocado && !this.seleccion()) this.peru();
+      if (!this.tocado && !this.seleccion()) this.encuadrar();
     });
     vigia.observe(this.lienzo().nativeElement);
     mapa.once('remove', () => vigia.disconnect());
@@ -134,6 +138,7 @@ export class Mapa {
   acercar(): void { this.mapa?.zoomIn(); }
   alejar(): void { this.mapa?.zoomOut(); }
   peru(): void { this.mapa?.fitBounds(PERU, { padding: 20 }); }
+  private encuadrar(): void { this.mapa?.fitBounds(this.encuadre() ?? PERU, { padding: 40, maxZoom: 11 }); }
 
   pantallaCompleta(): void {
     const el = this.host.nativeElement;
@@ -157,8 +162,9 @@ export class Mapa {
     el.style.setProperty('--c', m.fondo);
     el.title = m.titulo;
     el.setAttribute('aria-label', m.titulo);
-    el.innerHTML = m.forma === 'aviso' ? '<i class="bx bx-broadcast" aria-hidden="true"></i>' : '';
-    const texto = elegido ? m.titulo.split(' · ')[0] : valores ? m.valor : null;
+    el.innerHTML = m.forma === 'aviso' ? '<i class="bx bx-broadcast" aria-hidden="true"></i>'
+      : m.forma === 'centro' ? '<i class="bx bxs-home" aria-hidden="true"></i>' : '';
+    const texto = elegido ? m.titulo.split(' · ')[0] : valores || m.forma === 'centro' ? m.valor : null;
     if (texto) {
       const t = document.createElement('span');
       t.className = elegido ? 'mk-nombre' : 'mk-valor';

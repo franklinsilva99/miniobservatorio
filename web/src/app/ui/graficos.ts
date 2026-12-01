@@ -4,15 +4,17 @@ import { NIVELES, fmt } from './util';
 
 export interface SerieSvg { v: (number | null)[]; c: string; w?: number; dash?: boolean; pts?: boolean; hueco?: number; }
 export interface Umbral { v: number; c: string; l: string; }
+/** Franja de fondo entre dos valores (null = hasta el borde del eje), como las del hidrograma del observatorio. */
+export interface Franja { de: number | null; a: number | null; c: string; }
 
 /**
  * Gráfico de líneas con umbrales, banda (mínimo–máximo) y línea vertical de corte (hoy).
  * xl: etiquetas del eje X [índice, texto]; incluir: valores que el eje debe abarcar (umbrales).
  */
-export function chart({ ser, thr = [], band = null, corte = null, xl = [], w = 640, h = 230, aria = "", incluir = [], dec = 2 }:
+export function chart({ ser, thr = [], band = null, corte = null, xl = [], w = 640, h = 230, aria = "", incluir = [], dec = 2, franjas = [], ytit = '' }:
   { ser: SerieSvg[]; thr?: Umbral[]; band?: ([number, number] | null)[] | null; corte?: number | null; xl?: [number, string][];
-    w?: number; h?: number; aria?: string; incluir?: (number | null)[]; dec?: number }): string {
-  const W = w, H = h, P = { l: 54, r: 14, t: 14, b: 26 };
+    w?: number; h?: number; aria?: string; incluir?: (number | null)[]; dec?: number; franjas?: Franja[]; ytit?: string }): string {
+  const W = w, H = h, P = { l: ytit ? 62 : 54, r: 14, t: 14, b: 26 };
   const n = Math.max(2, ...ser.map(s => s.v.length));
   const all: number[] = [];
   ser.forEach(s => s.v.forEach(x => x != null && all.push(x)));
@@ -24,6 +26,11 @@ export function chart({ ser, thr = [], band = null, corte = null, xl = [], w = 6
   const pad = (mx - mn) * .12 || 1; mn -= pad; mx += pad;
   const X = (i: number) => P.l + i * (W - P.l - P.r) / (n - 1), Y = (v: number) => P.t + (mx - v) * (H - P.t - P.b) / (mx - mn);
   let g = '';
+  franjas.forEach(z => {
+    const y1 = Y(Math.min(mx, z.a ?? mx)), y2 = Y(Math.max(mn, z.de ?? mn));
+    if (y2 > y1) g += `<rect x="${P.l}" y="${y1}" width="${W - P.l - P.r}" height="${y2 - y1}" fill="${z.c}" fill-opacity=".75"/>`;
+  });
+  if (ytit) g += `<text x="12" y="${(P.t + H - P.b) / 2}" transform="rotate(-90 12 ${(P.t + H - P.b) / 2})" text-anchor="middle" class="g-eje">${ytit}</text>`;
   for (let k = 0; k <= 4; k++) {
     const v = mn + (mx - mn) * k / 4;
     g += `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(v)}" y2="${Y(v)}" class="g-grid"/><text x="${P.l - 8}" y="${Y(v) + 3.5}" text-anchor="end" class="g-eje">${fmt(v, dec)}</text>`;

@@ -26,7 +26,8 @@ Requiere `phisis-publico` levantado (puerto 8097).
 |---|---|
 | `/` | Inicio: situación hidrológica, mapa, aviso más grave, pronóstico, estaciones sobre umbral |
 | `/hidrologia/monitoreo?estacion=` | Estado, estaciones, mapa, indicadores y ficha con hidrograma |
-| `/hidrologia/avisos?aviso=` | Avisos publicados, detalle e histórico por año |
+| `/hidrologia/avisos?aviso=` | Avisos publicados, panel corto del aviso elegido e histórico por año |
+| `/hidrologia/avisos/{id}` | Aviso completo: detalle, niveles de peligro, áreas, mapa con centros poblados, hidrograma y reporte (se arma en el navegador) |
 | `/hidrologia/pronostico?estacion=` | Estaciones con pronóstico vigente y su serie |
 
 Meteorología aparecerá cuando su sistema publique su API (`src/app/core/productos.ts`).

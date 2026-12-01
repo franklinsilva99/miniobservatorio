@@ -52,16 +52,23 @@ export interface AvisoDetalle {
   unit: string | null;
   direction: 'AVENIDA' | 'VACIANTE' | null;
   lastReading: { value: number | null; date: string | null } | null;
+  /** Entre los dos últimos datos de la serie del aviso. */
+  trend: Tendencia | null;
   redThreshold: number | null;
+  /** Umbrales con que se emitió: franjas del hidrograma. */
+  thresholds: Umbrales | null;
   emissionDate: string | null;
   startDate: string | null;
   endDate: string | null;
   term: string | null;
   description: string[];
   hazard: string | null;
+  /** Peligro de cada nivel (moderada, fuerte, extrema) para el selector de la página del aviso. */
+  levels: { level: Nivel; danger: string }[];
   recommendation: string | null;
   series: { date: string; value: number | null }[];
-  populatedCenters: { name: string; district: string | null; province: string | null; department: string | null }[];
+  populatedCenters: { name: string; district: string | null; province: string | null; department: string | null;
+    latitude: number | null; longitude: number | null }[];
 }
 
 export type Variable = 'LEVEL' | 'FLOW';

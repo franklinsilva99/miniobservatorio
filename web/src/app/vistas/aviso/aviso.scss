@@ -1,0 +1,44 @@
+@use '../avisos/detalle-aviso';
+
+/* Tres columnas como el observatorio: detalle, mapa e hidrograma, al alto de la pantalla. */
+.av-cuerpo { --alto: clamp(560px, calc(100dvh - 190px), 980px); display: grid; grid-template-columns: 330px minmax(0, 1fr) 400px;
+  height: var(--alto); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--surface); }
+/* min-height: 0 para que cada columna se desplace por dentro en vez de cortarse al alto de la página. */
+.av-izq { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--line); }
+.av-izq-b { flex: 1; min-height: 0; padding: 14px; display: grid; grid-auto-rows: max-content; gap: 12px; align-content: start; overflow-y: auto; }
+.av-mapa { position: relative; min-width: 0; }
+.av-mapa pc-mapa { position: absolute; inset: 0; }
+.av-der { min-height: 0; padding: 14px; display: grid; grid-auto-rows: max-content; gap: 14px; align-content: start; overflow-y: auto; border-left: 1px solid var(--line); }
+.aviso-msg { padding: 16px; }
+.niveles { display: flex; flex-wrap: wrap; gap: 6px; }
+.niveles button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 4px;
+  background: var(--surface); color: var(--ink); cursor: pointer; font: 700 12px/1 var(--font); text-transform: uppercase; letter-spacing: .04em; }
+.niveles button.on { border-color: var(--nav-ink); box-shadow: 0 0 0 1px var(--nav-ink); }
+.niveles button.actual::after { content: 'actual'; font-weight: 500; text-transform: none; color: var(--ink-muted); }
+.niveles i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgb(0 0 0 / .2); }
+.bloque .sub { margin-top: 8px; }
+.desc { font-size: 12.5px; line-height: 1.55; color: var(--ink); }
+.desc p { margin: 0 0 8px; }
+.desc.corta { max-height: 7.8em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+.ver-mas { justify-self: start; border: 0; background: none; padding: 0; color: var(--nav-ink); cursor: pointer; font: 800 12px/1 var(--font); text-transform: uppercase; letter-spacing: .05em; }
+.casa { color: #1d4ed8; font-size: 16px; margin-top: 2px; }
+
+@media (max-width: 1200px) {
+  .av-cuerpo { grid-template-columns: 320px minmax(0, 1fr); height: auto; }
+  .av-izq { max-height: var(--alto); }
+  .av-mapa { min-height: var(--alto); }
+  .av-der { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+}
+@media (max-width: 760px) {
+  .av-cuerpo { grid-template-columns: minmax(0, 1fr); }
+  .av-izq { border-right: 0; border-bottom: 1px solid var(--line); max-height: none; }
+  .av-mapa { min-height: 420px; }
+}
+/* Reporte: una columna, sin pestañas, con mapa y gráfico. */
+@media print {
+  .av-cuerpo { display: block; height: auto; border: 0; }
+  .av-izq, .av-der { border: 0; overflow: visible; }
+  .av-mapa { height: 420px; break-inside: avoid; }
+  .tabs, .ver-mas, .niveles { display: none; }
+  .desc.corta { max-height: none; -webkit-mask-image: none; mask-image: none; }
+}

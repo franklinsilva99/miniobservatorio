@@ -1,0 +1,116 @@
+<div class="pag">
+  <header class="card pag-h">
+    <a class="volver" routerLink="/hidrologia/avisos" aria-label="Volver a los avisos"><i class="bx bx-chevron-left"></i></a>
+    <div class="pag-titulo">
+      <span class="eyebrow">Avisos hidrológicos · Aviso N.° {{ d()?.number ?? publico()?.number ?? '' }}</span>
+      <h1>@if (d(); as d) { {{ f.rio(d.waterBody) }} · {{ f.titulo(d.stationName) }} } @else { Aviso hidrológico }</h1>
+    </div>
+    @if (d(); as d) {
+      <div class="pag-herr">
+        <span class="dato">Emitido <b>{{ publico()?.emissionDate ?? d.emissionDate }}</b></span>
+        @if (publico(); as a) { <span class="estado-av" [class.fin]="a.status !== 'Vigente'">{{ a.status }}</span> }
+        <pc-nivel [nivel]="d.level" class="grande" />
+        <button type="button" class="btn" (click)="imprimir()"><i class="bx bx-download"></i>Descargar reporte</button>
+      </div>
+    }
+  </header>
+
+  @switch (carga().estado) {
+    @case ('cargando') { <p class="card vacio aviso-msg"><span class="spin"></span> Cargando el aviso…</p> }
+    @case ('error') { <p class="card vacio aviso-msg">No se encontró el aviso o el servicio no responde. <a routerLink="/hidrologia/avisos">Ver los avisos</a></p> }
+  }
+
+  @if (d(); as d) {
+    <div class="av-cuerpo">
+      <aside class="av-izq">
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" [class.on]="pestana() === 'detalle'" [attr.aria-selected]="pestana() === 'detalle'" (click)="pestana.set('detalle')">Detalle</button>
+          <button type="button" role="tab" [class.on]="pestana() === 'areas'" [attr.aria-selected]="pestana() === 'areas'" (click)="pestana.set('areas')">Áreas ({{ d.populatedCenters.length }})</button>
+        </div>
+        <div class="av-izq-b">
+          @if (pestana() === 'detalle') {
+            <p class="titulo-av">{{ d.title }}</p>
+            <div class="lectura">
+              <div><span>Última lectura</span><b class="num">{{ f.fmt(d.lastReading?.value) }} <small>{{ f.unidad(d.unit) }}</small></b></div>
+              <div><span>Tendencia</span><b>@if (d.trend) {<pc-tendencia [valor]="d.trend" [texto]="true" />} @else {—}</b></div>
+              <small>Registro {{ f.registro(d.lastReading?.date) }}</small>
+            </div>
+            <dl class="filas">
+              <div><dt>Umbral rojo</dt><dd class="num">{{ f.fmt(d.thresholds?.red ?? d.redThreshold) }} {{ f.unidad(d.unit) }}</dd></div>
+              <div><dt>Ubicación</dt><dd>{{ f.titulo(d.district) }} · {{ f.titulo(d.province) }} · {{ f.titulo(d.department) }}</dd></div>
+              <div><dt>Inicio</dt><dd>{{ publico()?.startDate ?? d.startDate }}</dd></div>
+              <div><dt>Fin</dt><dd>{{ publico()?.endDate ?? d.endDate }}</dd></div>
+              <div><dt>Plazo</dt><dd>{{ d.term ?? '—' }} · {{ d.direction === 'VACIANTE' ? 'Vaciante' : 'Avenida' }}</dd></div>
+            </dl>
+
+            @if (d.levels.length) {
+              <div class="eyebrow">Niveles de peligro</div>
+              <div class="niveles" role="group" aria-label="Niveles de peligro">
+                @for (n of d.levels; track n.level.code) {
+                  <button type="button" [class.on]="nivelActivo() === n.level.code" [class.actual]="d.level.code === n.level.code"
+                          (click)="nivelVisto.set(n.level.code)"><i [style.background]="n.level.colorBackground"></i>{{ n.level.name }}</button>
+                }
+              </div>
+            }
+            @if (peligroVisto(); as p) {
+              <div class="bloque" [style.--tinte]="f.estilo(nivelActivo()).bg">
+                <b>Peligro</b>{{ p }}
+                @if (d.recommendation && nivelActivo() === d.level.code) { <b class="sub">Recomendaciones</b>{{ d.recommendation }} }
+              </div>
+            }
+
+            @if (d.description.length) {
+              <div class="eyebrow">Descripción del aviso</div>
+              <div class="desc" [class.corta]="!verMas()">@for (t of d.description; track $index) { <p>{{ t }}</p> }</div>
+              <button type="button" class="ver-mas" (click)="verMas.set(!verMas())">{{ verMas() ? 'Ver menos' : 'Ver más' }}
+                <i class="bx" [class.bx-chevron-down]="!verMas()" [class.bx-chevron-up]="verMas()"></i></button>
+            }
+          } @else {
+            <p class="vacio">Centros poblados de posible afectación. Toca uno para ubicarlo en el mapa.</p>
+            <div class="lista">
+              @for (c of d.populatedCenters; track $index; let i = $index) {
+                <button type="button" class="item" [class.on]="centroSel() === 'c-' + i" (click)="elegirCentro(i)">
+                  <i class="bx bxs-home casa"></i>
+                  <span class="txt"><b>{{ f.titulo(c.name) }}</b><span>{{ f.titulo(c.district) }} · {{ f.titulo(c.province) }}</span></span>
+                </button>
+              } @empty { <p class="vacio">El aviso no registra centros poblados.</p> }
+            </div>
+          }
+        </div>
+      </aside>
+
+      <div class="av-mapa">
+        <pc-mapa [marcadores]="marcadores()" [encuadre]="encuadre()" [seleccion]="seleccion()"
+                 etiqueta="Mapa de la estación y los centros poblados del aviso" (elegir)="centroSel.set($event.startsWith('c-') ? $event : null)" />
+        <div class="leyenda">
+          <span><i class="bx bx-broadcast" [style.color]="f.estilo(d.level).bg === '#ffff00' ? '#c9b800' : f.estilo(d.level).bg"></i>Estación hidrológica</span>
+          <span><i class="bx bxs-home" style="color:#1d4ed8"></i>Centros poblados {{ d.populatedCenters.length }}</span>
+        </div>
+      </div>
+
+      <aside class="av-der">
+        @if (grafico(); as g) {
+          <figure class="hidro">
+            <figcaption><b>{{ f.tituloHidrograma(d) }}</b><span>Estación {{ f.titulo(d.stationName) }}</span></figcaption>
+            <div [innerHTML]="g | html"></div>
+            <div class="hidro-ley">
+              @if (d.thresholds) {
+                <span><i [style.background]="f.COLOR_FRANJA.yellow"></i>Umbral amarillo</span>
+                <span><i [style.background]="f.COLOR_FRANJA.orange"></i>Umbral naranja</span>
+                <span><i [style.background]="f.COLOR_FRANJA.red"></i>Umbral rojo</span>
+              }
+              <span><i class="linea"></i>{{ d.variable === 'FLOW' ? 'Caudal' : 'Nivel' }} ({{ f.unidad(d.unit) }})</span>
+            </div>
+            <p class="nota">Información en tiempo casi real, sujeta a revisión y validación.</p>
+          </figure>
+        }
+        @if (periodo().length) {
+          <div class="caja"><div class="caja-t">Lectura del periodo</div>
+            <dl class="filas periodo">@for (r of periodo(); track r.t) {
+              <div><dt>@if (r.c) {<i class="marca" [style.background]="r.c"></i>}{{ r.t }}</dt><dd class="num">{{ r.v }}</dd></div>
+            }</dl></div>
+        }
+      </aside>
+    </div>
+  }
+</div>
