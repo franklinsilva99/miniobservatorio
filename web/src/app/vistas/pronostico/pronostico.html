@@ -1,4 +1,4 @@
-<div class="pag">
+<div class="pag con-reporte">
   <header class="card pag-h">
     <a class="volver" routerLink="/" aria-label="Volver al inicio"><i class="bx bx-chevron-left"></i></a>
     <div class="pag-titulo"><span class="eyebrow">Agua · PHISIS</span>
@@ -18,6 +18,7 @@
       <span class="dato">Estaciones <b>{{ todas().length }}</b></span>
       @if (sobreUmbral().length) { <span class="dato dato--alerta"><b>{{ sobreUmbral().length }}</b> sobre umbral</span> }
       <button type="button" class="btn" (click)="H.datos.refrescar()" [disabled]="H.datos.actualizando()"><i class="bx bx-refresh" [class.bx-spin]="H.datos.actualizando()"></i>Actualizar</button>
+      <button type="button" class="btn" (click)="imprimir()" [disabled]="!todas().length"><i class="bx bx-download"></i>Descargar reporte</button>
     </div>
   </header>
 
@@ -169,4 +170,32 @@
     </div>
   }
   </dialog>
+
+  <!-- Reporte para imprimir o guardar en PDF: solo se ve al imprimir. -->
+  <section class="reporte" aria-hidden="true">
+    <header class="rep-h"><div><span class="rep-eyebrow">SENAMHI · Portal de Contingencia</span>
+      <h1>Reporte de pronóstico hidrológico · Todo el Perú</h1></div>
+      <div class="rep-fecha">Emisión más reciente: {{ emision() ? f.diaLargo(emision()!) : '—' }}<br>Generado el {{ fl(generado()) }}</div></header>
+    <div class="rep-kpis">
+      <div><span>Estaciones</span><b>{{ todas().length }}</b></div>
+      @for (t of pestanasDia(); track t.d) {
+        <div><span>{{ f.nombreDia(t.d) }}</span><b>{{ t.sobre }}</b><small>sobre umbral · {{ t.con }} con pronóstico</small></div>
+      }
+    </div>
+    <table class="rep-tabla">
+      <thead><tr><th>Estación</th><th>Cuerpo de agua</th><th>Departamento</th><th>Emisión</th>
+        @for (d of dias(); track d) { <th>{{ f.nombreDia(d) }}</th> }</tr></thead>
+      <tbody>@for (r of reporte(); track r.p.stationCode) {
+        <tr><td><b>{{ f.titulo(r.p.stationName) }}</b></td><td>{{ f.titulo(r.p.waterBody) }}</td><td>{{ f.titulo(r.p.department) }}</td>
+          <td>{{ r.p.issueDate ? f.diaCorto(r.p.issueDate) : 'Sin emisión' }}</td>
+          @for (c of r.dias; track $index) {
+            <td>@if (c.d?.mean != null) {<span class="rep-val">{{ f.fmt(c.d!.mean) }} {{ f.unidad(r.p.unit) }}</span>
+              <span class="rep-lv" [style.background]="f.estilo(c.n).bg" [style.color]="f.estilo(c.n).tx">{{ f.NIVELES[c.n].color }}</span>}
+              @else {<span class="rep-sin">Sin pronóstico</span>}</td>
+          }</tr>
+      }</tbody>
+    </table>
+    <p class="rep-nota">Cada valor es el promedio de los modelos hidrológicos del último pronóstico de la estación; el color indica su nivel frente a
+      los umbrales de aviso. Información sujeta a revisión y validación. Portal de contingencia: canal alterno de difusión del SENAMHI.</p>
+  </section>
 </div>

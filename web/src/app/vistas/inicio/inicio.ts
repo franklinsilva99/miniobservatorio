@@ -37,8 +37,6 @@ export class Inicio {
 
   protected readonly mayoresCaudales = computed(() => this.H.estaciones().filter(e => e.reading?.flow != null)
     .sort((a, b) => b.reading!.flow! - a.reading!.flow!).slice(0, 5));
-  protected readonly mayoresAnomalias = computed(() => this.H.estaciones().filter(e => e.reading?.anomaly != null)
-    .sort((a, b) => b.reading!.anomaly! - a.reading!.anomaly!).slice(0, 5));
 
   protected readonly marcadores = computed(() => {
     const c = this.capas();

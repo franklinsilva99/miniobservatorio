@@ -63,7 +63,7 @@
 .valor { font-weight: 700; color: var(--ink); white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; }
 
 /* fila inferior */
-.abajo { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.abajo { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .estado { display: inline-flex; align-items: center; gap: 6px; justify-self: start; font: 800 12px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); padding: 7px 10px; border-radius: 4px; }
 .estado.mal { color: #d97706; background: color-mix(in srgb, #d97706 12%, transparent); }
 

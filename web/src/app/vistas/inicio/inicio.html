@@ -18,7 +18,6 @@
       <a routerLink="/hidrologia/monitoreo" class="caja-h"><span><i class="bx bx-up-arrow-alt"></i>En ascenso</span><b>{{ H.enAscenso() }}</b></a>
     </div>
     <div class="sector">
-      <div><span>Anomalía media del caudal</span><b>{{ H.anomaliaMedia() == null ? '—' : (H.anomaliaMedia()! > 0 ? '+' : '') + f.fmt(H.anomaliaMedia(), 1) + ' %' }}</b><small>Frente a la normal histórica del día</small></div>
       <div><span>Avisos hidrológicos vigentes</span><b>{{ H.avisos().length }}</b>
         <small>@for (x of H.avisosPorNivel(); track x.n; let u = $last) { @if (x.c) { {{ x.c }} {{ f.NIVELES[x.n].nombre.toLowerCase() }}{{ u ? '' : ' · ' }} } } @if (!H.avisos().length) { Sin avisos vigentes }</small></div>
     </div>
@@ -114,16 +113,6 @@
             <span><b>{{ f.titulo(e.stationName) }}</b><small>{{ f.titulo(e.waterBodyType) }} {{ f.titulo(e.waterBody) }}</small></span>
             <span class="valor num">{{ f.fmt(e.reading!.flow) }} m³/s <pc-tendencia [valor]="e.reading!.trend" /></span></a>
         } @empty { <p class="vacio">Sin lecturas de caudal.</p> }
-      </div>
-    </section>
-    <section class="card">
-      <div class="card-h"><h3 class="card-t"><i class="bx bx-bar-chart-alt-2"></i>Mayor anomalía del caudal</h3></div>
-      <div class="card-b">
-        @for (e of mayoresAnomalias(); track e.stationCode) {
-          <a class="fila" routerLink="/hidrologia/monitoreo" [queryParams]="{ estacion: e.stationCode }">
-            <span><b>{{ f.titulo(e.stationName) }}</b><small>{{ f.titulo(e.waterBodyType) }} {{ f.titulo(e.waterBody) }}</small></span>
-            <span class="valor num">{{ e.reading!.anomaly! > 0 ? '+' : '' }}{{ f.fmt(e.reading!.anomaly, 1) }} %</span></a>
-        } @empty { <p class="vacio">Sin normales para comparar.</p> }
       </div>
     </section>
     <section class="card">

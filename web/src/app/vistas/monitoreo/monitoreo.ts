@@ -12,7 +12,7 @@ import { Medidas, chart, lineasUmbral, marcas } from '../../ui/graficos';
 import { HtmlPipe } from '../../ui/html.pipe';
 import { Mapa } from '../../ui/mapa';
 import { Acerca } from '../../ui/acerca';
-import { NIVELES, diaLargo, esc, estilo, fechaLarga, fmt, hm, leerFecha, leerIso, momento, norm, titulo, unidad } from '../../ui/util';
+import { NIVELES, TENDENCIA, diaLargo, esc, estilo, fechaLarga, fmt, hm, leerFecha, leerIso, momento, norm, titulo, unidad } from '../../ui/util';
 
 type Carga = { estado: 'cargando' | 'error' | 'ok'; h?: HidrogramaPublico };
 
@@ -29,7 +29,7 @@ export class Monitoreo {
 
   protected readonly H = inject(HidroService);
   private readonly router = inject(Router);
-  protected readonly f = { fmt, hm, momento, titulo, estilo, unidad, valorPrincipal, NIVELES, diaLargo };
+  protected readonly f = { fmt, hm, momento, titulo, estilo, unidad, valorPrincipal, NIVELES, TENDENCIA, diaLargo };
   protected readonly pestana = signal<'estado' | 'estaciones'>('estado');
   /** Celular: lista o mapa (en pantalla ancha se ven juntos). */
   protected readonly vista = signal<'lista' | 'mapa'>('lista');
@@ -53,6 +53,11 @@ export class Monitoreo {
   });
   protected readonly marcadores = computed(() => sinNulos(this.H.estaciones().map(marcadorEstacion)));
   protected readonly estadoDe = estado;
+  /** Reporte: todas las estaciones, de la más grave a la normal y luego por nombre. */
+  protected readonly porEstado = computed(() => [...this.H.estaciones()]
+    .sort((a, b) => estado(b) - estado(a) || a.stationName.localeCompare(b.stationName)));
+  protected readonly generado = signal<Date | null>(null);
+  protected readonly fl = (d: Date | null) => d ? fechaLarga(d) : '—';
 
   private readonly carga = toSignal(combineLatest([toObservable(this.sel), toObservable(this.variable), toObservable(this.escala)]).pipe(
     switchMap(([e, v, s]) => !e || !e.reading ? of<Carga | null>(null) : this.H.datos.hidrograma(e.stationCode, v, s).pipe(
@@ -123,6 +128,13 @@ export class Monitoreo {
   protected lecturas(): string {
     const u = this.H.ultimaLectura();
     return u ? `${diaLargo(u)} a las ${hm(u)} h` : '—';
+  }
+
+  /** Reporte con la impresión del navegador (guardar como PDF), como el del aviso. */
+  imprimir(): void {
+    this.generado.set(new Date());
+    this.ficha().nativeElement.close();
+    setTimeout(() => window.print());
   }
 
   protected fechaLectura(e: EstacionPublica): Date | null {

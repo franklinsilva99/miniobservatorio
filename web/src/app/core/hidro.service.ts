@@ -24,10 +24,6 @@ export class HidroService {
   readonly porEstado = computed(() => [4, 3, 2, 1, 0].map(n => ({ n, c: this.estaciones().filter(e => estado(e) === n).length })));
   readonly caudalMasAlto = computed(() => this.estaciones().filter(e => e.reading?.flow != null)
     .sort((a, b) => b.reading!.flow! - a.reading!.flow!)[0] ?? null);
-  readonly anomaliaMedia = computed(() => {
-    const a = this.estaciones().map(e => e.reading?.anomaly).filter((x): x is number => x != null);
-    return a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
-  });
   /** Hora del dato más reciente de la red. */
   readonly ultimaLectura = computed(() => this.estaciones().map(e => leerFecha(e.reading?.date)).filter((d): d is Date => !!d)
     .sort((a, b) => b.getTime() - a.getTime())[0] ?? null);
