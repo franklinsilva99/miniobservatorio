@@ -8,7 +8,7 @@
             definidos figura como normal, y en gris si no tiene dato reciente.</p>
           <p>La <b>tendencia</b> indica si el río sube, baja o se mantiene frente a los datos anteriores.</p>
           <p>La ficha de cada estación muestra su hidrograma: las <b>últimas 72 horas</b> (horario) o los <b>últimos 60 días</b>
-            con dato (promedio diario), con las líneas de sus umbrales.</p>
+            con dato (promedio diario), con las líneas de sus umbrales; con <b>Fecha del hidrograma</b> se ve hasta otro día.</p>
           <p>En <b>avenida</b> el umbral se alcanza cuando el río sube; en <b>vaciante</b>, cuando baja.</p>
           <p class="muted">Portal de contingencia: canal alterno de difusión. Información en tiempo casi real, sujeta a revisión y validación.</p>
         </pc-acerca></h1></div>
@@ -108,6 +108,12 @@
             <div class="seg"><button type="button" [class.on]="variable() === 'FLOW'" (click)="variableElegida.set('FLOW')">Caudal</button>
               <button type="button" [class.on]="variable() === 'LEVEL'" (click)="variableElegida.set('LEVEL')">Nivel</button></div>
           }
+          <label class="eyebrow" for="fecha-hidrograma">Fecha del hidrograma</label>
+          <div class="fecha-h">
+            <input id="fecha-hidrograma" type="date" [min]="PRIMERA_FECHA" [max]="hoy" [value]="fechaGrafico() ?? hoy"
+                   (change)="elegirFecha($any($event.target).value)">
+            @if (fechaGrafico()) { <button type="button" class="enlace" (click)="fechaGrafico.set(null)">Último dato</button> }
+          </div>
           <div class="eyebrow">Ficha de la estación</div>
           <dl class="filas">
             <div><dt>Cuerpo de agua</dt><dd>{{ e.waterBodyType }} {{ e.waterBody }}</dd></div>
@@ -122,7 +128,7 @@
           </dl>
         </div>
         <div class="est-graf" #zonaGrafico>
-          <div class="graf-h"><span class="eyebrow">{{ variable() === 'FLOW' ? 'Caudal' : 'Nivel' }}</span>
+          <div class="graf-h"><span class="eyebrow">{{ variable() === 'FLOW' ? 'Caudal' : 'Nivel' }}@if (fechaGrafico()) { · hasta el {{ fechaElegida() }}}</span>
             @if (estadoGrafico() === 'ok' && grafico()!.medidas) {
               <button type="button" class="icono" (click)="descargar()" title="Descargar gráfico (PNG)" aria-label="Descargar gráfico"><i class="bx bx-download"></i></button>
             }</div>
@@ -130,7 +136,9 @@
             @case ('cargando') { <p class="vacio"><span class="spin"></span> Cargando hidrograma…</p> }
             @case ('error') { <p class="vacio">No se pudo obtener el hidrograma; intente en unos minutos.</p> }
             @case ('ok') {
-              @if (grafico()!.medidas; as m) {
+              @if (grafico()!.vacio) {
+                <p class="vacio">Sin datos {{ escala() === 'DAILY' ? 'diarios' : 'horarios' }} {{ fechaGrafico() ? 'hasta el ' + fechaElegida() : 'recientes' }}.</p>
+              } @else if (grafico()!.medidas; as m) {
                 <pc-grafico-flotante [svg]="grafico()!.svg" [medidas]="m" [puntos]="grafico()!.puntos" />
               } @else { <div [innerHTML]="grafico()!.svg | html"></div> }
               <div class="leg-graf"><span><i style="--c:#1d4ed8"></i>{{ escala() === 'DAILY' ? 'Promedio diario' : 'Datos horarios' }}</span>

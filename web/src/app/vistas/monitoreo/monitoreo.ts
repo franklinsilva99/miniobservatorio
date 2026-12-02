@@ -12,6 +12,7 @@ import { Medidas, chart, lineasUmbral, marcas } from '../../ui/graficos';
 import { HtmlPipe } from '../../ui/html.pipe';
 import { Mapa } from '../../ui/mapa';
 import { Acerca } from '../../ui/acerca';
+import { hoyLima } from '../pronostico/pronostico-dia';
 import { NIVELES, TENDENCIA, diaLargo, esc, estilo, fechaLarga, fmt, hm, leerFecha, leerIso, momento, norm, titulo, unidad } from '../../ui/util';
 
 type Carga = { estado: 'cargando' | 'error' | 'ok'; h?: HidrogramaPublico };
@@ -39,6 +40,10 @@ export class Monitoreo {
   protected readonly valores = signal(false);
   protected readonly escala = signal<Escala>('HOURLY');
   protected readonly variableElegida = signal<Variable | null>(null);
+  /** Día final del hidrograma (aaaa-mm-dd); null: hasta el último dato. */
+  protected readonly fechaGrafico = signal<string | null>(null);
+  protected readonly hoy = hoyLima();
+  protected readonly PRIMERA_FECHA = '2000-01-01';
 
   protected readonly sel = computed(() => this.H.estacion(this.estacion()));
   protected readonly variable = computed<Variable>(() => {
@@ -59,8 +64,9 @@ export class Monitoreo {
   protected readonly generado = signal<Date | null>(null);
   protected readonly fl = (d: Date | null) => d ? fechaLarga(d) : '—';
 
-  private readonly carga = toSignal(combineLatest([toObservable(this.sel), toObservable(this.variable), toObservable(this.escala)]).pipe(
-    switchMap(([e, v, s]) => !e || !e.reading ? of<Carga | null>(null) : this.H.datos.hidrograma(e.stationCode, v, s).pipe(
+  private readonly carga = toSignal(combineLatest([toObservable(this.sel), toObservable(this.variable), toObservable(this.escala),
+    toObservable(this.fechaGrafico)]).pipe(
+    switchMap(([e, v, s, d]) => !e || (!e.reading && !d) ? of<Carga | null>(null) : this.H.datos.hidrograma(e.stationCode, v, s, d).pipe(
       map(h => ({ estado: 'ok', h }) as Carga), startWith({ estado: 'cargando' } as Carga), catchError(() => of({ estado: 'error' } as Carga))))),
   { initialValue: null });
   protected readonly estadoGrafico = computed(() => this.carga()?.estado ?? null);
@@ -86,7 +92,7 @@ export class Monitoreo {
     const umbrales = thr.map(t => ({ t: `Umbral ${t.l.toLowerCase()}`, v: `${fmt(t.v)} ${un}`, c: t.c })).reverse();
     const puntos = v.flatMap((x, i): PuntoFlotante[] => x == null ? [] : [{ i, v: x, fecha: fechaLarga(fechas[i], !diario),
       filas: [{ t: diario ? `${var_} promedio` : var_, v: `${fmt(x)} ${un}`, fuerte: true }, ...umbrales] }]);
-    return { unidad: un, variable: var_, svg, medidas, puntos, umbrales: !!h.thresholds, diario };
+    return { unidad: un, variable: var_, svg, medidas, puntos, umbrales: !!h.thresholds, diario, vacio: !v.some(x => x != null) };
   });
 
   constructor() {
@@ -118,6 +124,19 @@ export class Monitoreo {
   elegir(id: string | null): void {
     this.router.navigate([], { queryParams: { estacion: id }, replaceUrl: true });
     this.variableElegida.set(null);
+    this.fechaGrafico.set(null);
+  }
+
+  /** Hoy o vacío vuelve al último dato; fuera de rango se ajusta al límite. */
+  elegirFecha(valor: string): void {
+    const f = valor && valor < this.PRIMERA_FECHA ? this.PRIMERA_FECHA : valor;
+    this.fechaGrafico.set(!f || f >= this.hoy ? null : f);
+  }
+
+  /** «15 de marzo de 2026» para la fecha elegida. */
+  protected fechaElegida(): string {
+    const f = this.fechaGrafico();
+    return f ? fechaLarga(leerIso(f), false).replace(/^[^,]+, /, '') : '';
   }
 
   elegirMarcador(id: string): void {

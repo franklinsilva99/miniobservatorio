@@ -307,6 +307,8 @@ footer .container{display:flex;gap:12px 24px;justify-content:space-between;align
 .ficha .graf-h{display:flex;justify-content:space-between;align-items:center;min-height:30px}
 .ficha .icono{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:4px;background:none;color:var(--ink-muted);cursor:pointer;font-size:19px}
 .ficha .icono:hover{background:var(--surface-2);color:var(--ink)}
+.ficha .fecha-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ficha .fecha-h input{padding:7px 10px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink);font:600 13px/1.2 var(--font);color-scheme:light dark}
 .ficha .nota{margin:4px 0 0;font-size:12px;line-height:1.5;color:var(--ink-muted)}
 @media (max-width:760px){
   .ficha .est-b{grid-template-columns:minmax(0,1fr)}

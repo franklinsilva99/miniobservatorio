@@ -87,8 +87,10 @@ export class DatosService {
     return this.recordar(`/hydrology/warnings/${id}`);
   }
 
-  hidrograma(codigo: string, variable: Variable, escala: Escala): Observable<HidrogramaPublico> {
-    return this.recordar(`/hydrology/monitoring/stations/${encodeURIComponent(codigo)}/hydrograph?variable=${variable}&scale=${escala}`);
+  /** fecha (aaaa-mm-dd): día final del hidrograma; sin ella, hasta el último dato de la estación. */
+  hidrograma(codigo: string, variable: Variable, escala: Escala, fecha: string | null = null): Observable<HidrogramaPublico> {
+    return this.recordar(`/hydrology/monitoring/stations/${encodeURIComponent(codigo)}/hydrograph?variable=${variable}&scale=${escala}`
+      + (fecha ? `&date=${fecha}` : ''));
   }
 
   seriePronostico(codigo: string): Observable<SeriePronostico> {
