@@ -221,6 +221,9 @@ footer .container{display:flex;gap:8px 24px;justify-content:space-between;flex-w
   .container{padding:0 1rem}
   .pag-cuerpo,.pag-cuerpo.con-panel{grid-template-columns:minmax(0,1fr)}
   .lateral{border-right:0;border-bottom:1px solid var(--line);max-height:none}
+  .pag-cuerpo:not(.ver-mapa){min-height:0}
+  .flotante{padding:8px 10px;gap:6px}
+  .flotante>.muted:last-child{display:none}
   .mapa-zona{min-height:440px}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pag-herr{margin-left:0}
@@ -254,7 +257,9 @@ footer .container{display:flex;gap:8px 24px;justify-content:space-between;flex-w
 .ficha .est-b{display:grid;grid-template-columns:280px minmax(0,1fr)}
 .ficha .est-izq{padding:14px 16px;display:grid;gap:8px;align-content:start;border-right:1px solid var(--line)}
 .ficha .est-izq .seg{justify-self:stretch;display:grid;grid-template-columns:1fr 1fr}
-.ficha .est-graf{padding:14px 18px;display:grid;gap:8px;align-content:start;min-width:0}
+.ficha .est-graf{padding:14px 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start;min-width:0}
+/* Tablas anchas de la ficha: se desplazan de lado en celular sin ensanchar el gráfico. */
+.ficha .tabla-scroll{overflow-x:auto}
 .ficha .graf-h{display:flex;justify-content:space-between;align-items:center;min-height:30px}
 .ficha .icono{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:4px;background:none;color:var(--ink-muted);cursor:pointer;font-size:19px}
 .ficha .icono:hover{background:var(--surface-2);color:var(--ink)}
@@ -262,6 +267,8 @@ footer .container{display:flex;gap:8px 24px;justify-content:space-between;flex-w
 @media (max-width:760px){
   .ficha .est-b{grid-template-columns:minmax(0,1fr)}
   .ficha .est-izq{border-right:0;border-bottom:1px solid var(--line)}
+  .ficha .est-graf{padding:14px 12px}
+  .ficha .tabla th,.ficha .tabla td{padding:7px 5px}
 }
 .kpis--4{grid-template-columns:1.4fr repeat(4,minmax(0,1fr))}
 @media (max-width:900px){ .kpis--4{grid-template-columns:repeat(2,minmax(0,1fr))} }

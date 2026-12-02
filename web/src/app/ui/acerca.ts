@@ -12,6 +12,8 @@ import { Component, ElementRef, input, viewChild } from '@angular/core';
     </dialog>`,
   styles: `
     .acerca { margin-left: 8px; vertical-align: 1px; letter-spacing: normal; text-transform: none; border: 0; background: none; padding: 0; color: var(--nav-ink); cursor: pointer; font: 600 12.5px/1.2 var(--font); text-decoration: underline; text-underline-offset: 2px; }
+    /* Celular: en su propia línea, alineado con el título (sin la sangría que deja al pasar de renglón). */
+    @media (max-width: 760px) { .acerca { display: block; margin: 4px 0 0; } }
     .dlg { text-transform: none; letter-spacing: normal; font: 400 13px/1.55 var(--font); text-align: left;
       width: min(560px, calc(100vw - 32px)); border: 1px solid var(--line); border-radius: 8px; padding: 0; background: var(--surface); color: var(--ink); }
     .dlg::backdrop { background: rgb(15 23 42 / .45); }

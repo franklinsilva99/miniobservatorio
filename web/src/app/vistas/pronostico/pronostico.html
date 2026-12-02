@@ -153,13 +153,13 @@
             <div class="eyebrow">Umbrales de aviso</div>
             <div class="chips">@for (u of umbrales(); track u.n) {<span class="lv" [style.--lv-bg]="f.NIVELES[u.n].bg" [style.--lv-tx]="f.NIVELES[u.n].tx">{{ u.t }} {{ u.v }}</span>}</div>
           }
-          <table class="tabla">
+          <div class="tabla-scroll"><table class="tabla">
             <thead><tr><th>Día</th><th class="der">Promedio</th><th class="der">Mín</th><th class="der">Máx</th><th>Nivel</th></tr></thead>
             <tbody>@for (d of diasSerie(); track d.date) {
               <tr style="cursor:default" [class.on]="d.date === dia()"><td>{{ f.nombreDia(d.date) }}</td><td class="der num">{{ f.fmt(d.mean) }}</td>
                 <td class="der num">{{ f.fmt(d.min) }}</td><td class="der num">{{ f.fmt(d.max) }}</td><td><pc-nivel [nivel]="d.level || 1" modo="color" /></td></tr>
             }</tbody>
-          </table>
+          </table></div>
           <p class="nota">La banda sombreada es el rango entre el mínimo y el máximo de los modelos: cuanto más ancha, menos certeza.
             Información sujeta a revisión y validación.</p>
         } @else {

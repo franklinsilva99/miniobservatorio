@@ -11,6 +11,7 @@ import { GraficoFlotante, PuntoFlotante } from '../../ui/grafico-flotante';
 import { Medidas, chart, lineasUmbral, marcas } from '../../ui/graficos';
 import { HtmlPipe } from '../../ui/html.pipe';
 import { Mapa } from '../../ui/mapa';
+import { Acerca } from '../../ui/acerca';
 import { NIVELES, diaLargo, esc, estilo, fechaLarga, fmt, hm, leerFecha, leerIso, momento, norm, titulo, unidad } from '../../ui/util';
 
 type Carga = { estado: 'cargando' | 'error' | 'ok'; h?: HidrogramaPublico };
@@ -18,7 +19,7 @@ type Carga = { estado: 'cargando' | 'error' | 'ok'; h?: HidrogramaPublico };
 /** Monitoreo hidrológico como el observatorio: estado, estaciones, mapa, indicadores y ficha con hidrograma en una ventana. */
 @Component({
   selector: 'pc-monitoreo',
-  imports: [Mapa, RouterLink, EtiquetaNivel, EtiquetaTendencia, HtmlPipe, GraficoFlotante],
+  imports: [Mapa, RouterLink, EtiquetaNivel, EtiquetaTendencia, HtmlPipe, GraficoFlotante, Acerca],
   templateUrl: './monitoreo.html',
   styleUrl: './monitoreo.scss',
 })

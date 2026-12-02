@@ -1,7 +1,18 @@
 <div class="pag">
   <header class="card pag-h">
     <a class="volver" routerLink="/" aria-label="Volver al inicio"><i class="bx bx-chevron-left"></i></a>
-    <div class="pag-titulo"><span class="eyebrow">Agua · PHISIS</span><h1>Monitoreo hidrológico</h1></div>
+    <div class="pag-titulo"><span class="eyebrow">Agua · PHISIS</span><h1>Monitoreo hidrológico
+        <pc-acerca enlace="Acerca del monitoreo" titulo="Acerca del monitoreo hidrológico">
+          <p>El monitoreo muestra el <b>último dato</b> de nivel y caudal de las estaciones hidrológicas de la red del SENAMHI.
+            Cada estación se colorea según su dato frente a sus umbrales de aviso (amarillo, naranja y rojo); sin umbrales
+            definidos figura como normal, y en gris si no tiene dato reciente.</p>
+          <p>La <b>tendencia</b> indica si el río sube, baja o se mantiene frente a los datos anteriores. La <b>anomalía</b> es
+            cuánto se aleja el caudal de su normal histórica para ese día, en porcentaje.</p>
+          <p>La ficha de cada estación muestra su hidrograma: las <b>últimas 72 horas</b> (horario) o los <b>últimos 60 días</b>
+            con dato (promedio diario), con las líneas de sus umbrales.</p>
+          <p>En <b>avenida</b> el umbral se alcanza cuando el río sube; en <b>vaciante</b>, cuando baja.</p>
+          <p class="muted">Portal de contingencia: canal alterno de difusión. Información en tiempo casi real, sujeta a revisión y validación.</p>
+        </pc-acerca></h1></div>
     <div class="pag-herr">
       <span class="dato">Actualizado <b>{{ f.momento(H.datos.estaciones.recibido()) }}</b></span>
       <span class="dato">Estaciones <b>{{ H.estaciones().length }}</b></span>

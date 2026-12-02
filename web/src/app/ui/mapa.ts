@@ -92,6 +92,11 @@ export class Mapa {
       renderWorldCopies: false,
     });
     mapa.touchZoomRotate.disableRotation();
+    /* En pantalla angosta los créditos empiezan recogidos (ícono «i») para no tapar la leyenda. */
+    mapa.once('load', () => {
+      const lienzo = this.lienzo().nativeElement;
+      if (lienzo.clientWidth < 640) lienzo.querySelector('.maplibregl-compact-show')?.classList.remove('maplibregl-compact-show');
+    });
     mapa.on('style.load', () => {
       this.resaltar(this.departamentos());
       this.centrosPoblados();
