@@ -2,7 +2,8 @@
    aquí y los textos llegan escapados con esc(). */
 import { NIVELES, fmt } from './util';
 
-export interface SerieSvg { v: (number | null)[]; c: string; w?: number; dash?: boolean; pts?: boolean; hueco?: number; }
+/** rot: escribe el valor sobre cada punto (pronóstico del observatorio). */
+export interface SerieSvg { v: (number | null)[]; c: string; w?: number; dash?: boolean; pts?: boolean; hueco?: number; rot?: boolean; }
 export interface Umbral { v: number; c: string; l: string; }
 /** Escalas del gráfico en unidades del viewBox, para ubicar encima un recuadro flotante (ver hidrograma-aviso). */
 export interface Medidas { W: number; H: number; X: (i: number) => number; Y: (v: number) => number; top: number; bottom: number; }
@@ -58,6 +59,10 @@ export function chart({ ser, thr = [], band = null, corte = null, xl = [], w = 6
     });
     g += `<path d="${d}" fill="none" stroke="${s.c}" stroke-width="${s.w || 2.2}" stroke-linejoin="round" ${s.dash ? 'stroke-dasharray="6 4"' : ''}/>`;
     (s.pts ? idx : solo).forEach(i => { g += `<circle cx="${X(i)}" cy="${Y(s.v[i]!)}" r="2.8" fill="${s.c}"/>`; });
+    if (s.rot) idx.forEach(i => {
+      const x = Math.min(W - P.r - 4, Math.max(P.l + 4, X(i))), ancla = x < X(i) ? 'end' : x > X(i) ? 'start' : 'middle';
+      g += `<text x="${x}" y="${Y(s.v[i]!) - 9}" text-anchor="${ancla}" class="g-rot">${fmt(s.v[i], dec)}</text>`;
+    });
   });
   xl.forEach(([i, t]) => g += `<text x="${X(i)}" y="${H - 7}" text-anchor="middle" class="g-eje">${t}</text>`);
   return `<svg class="grafico" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${aria}">${g}</svg>`;

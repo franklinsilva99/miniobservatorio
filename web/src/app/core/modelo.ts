@@ -146,11 +146,19 @@ export interface PronosticoPublico {
   zoneName: string | null;
   latitude: number | null;
   longitude: number | null;
-  issueDate: string;
-  endDate: string;
+  /** m3/s o m; null si la estación no tiene emisión. */
+  unit: string | null;
+  /** null: estación habilitada sin emisión. */
+  issueDate: string | null;
+  endDate: string | null;
   current: boolean;
+  /** El más grave de sus días (0 sin emisión). */
   level: Nivel;
+  /** Promedio de los modelos y nivel de cada día pronosticado. */
+  days: DiaPronosticado[];
 }
+
+export interface DiaPronosticado { date: string; mean: number | null; level: Nivel; }
 
 export interface SeriePronostico {
   stationCode: string;

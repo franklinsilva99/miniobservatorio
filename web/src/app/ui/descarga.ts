@@ -1,6 +1,6 @@
 /** Descarga de un gráfico SVG como imagen PNG, con título, como el ícono de descarga del observatorio. */
 
-const PROPIEDADES = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity',
+const PROPIEDADES = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity', 'paint-order',
   'font-family', 'font-size', 'font-weight', 'text-transform'];
 
 /** Copia del SVG con los estilos ya aplicados (las clases del portal no viajan con el archivo). */

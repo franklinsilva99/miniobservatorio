@@ -1,5 +1,26 @@
+.buscar { width: 100%; border: 1px solid var(--line); border-radius: 4px; padding: 9px 10px; background: var(--surface); }
 .lista { display: grid; gap: 2px; }
-.rio { margin: 2px 0; font: 800 15px/1.2 var(--font); text-transform: uppercase; color: var(--ink); }
-.chips { display: flex; gap: 8px; align-items: center; font-size: 12.5px; }
-.cuadro { display: inline-block; width: 11px; height: 11px; border-radius: 2px; border: 1px solid var(--pt-stroke); }
+.val { font-size: 12px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.item .punto { margin-top: 4px; }
+.punto.apagado { background: transparent; border-style: dashed; border-color: var(--ink-muted); }
+.leyenda .punto { margin: 0; }
+.filas dt { display: inline-flex; align-items: center; gap: 8px; }
 .vacio { display: flex; align-items: center; gap: 8px; }
+
+/* Pestañas de días, como el observatorio: día, estaciones sobre umbral y barra por color. */
+.dias { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); overflow: hidden; padding: 0; }
+.dias button { display: grid; gap: 4px; padding: 10px 14px 8px; border: 0; border-bottom: 3px solid transparent; background: none; text-align: left; cursor: pointer; color: var(--ink); min-width: 0; }
+.dias button + button { border-left: 1px solid var(--line); }
+.dias button:hover { background: var(--surface-2); }
+.dias button.on { border-bottom-color: var(--nav-ink); background: var(--surface-2); }
+.dia-t { display: inline-flex; align-items: center; gap: 8px; font: 800 12.5px/1.2 var(--font); letter-spacing: .05em; text-transform: uppercase; }
+.dias button.on .dia-t { color: var(--nav-ink); }
+.dia-s { font-size: 12px; color: var(--ink-muted); }
+.barra { display: flex; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+
+/* Ficha */
+.estado-p { justify-self: start; padding: 6px 10px; border-radius: 3px; background: var(--lv-bg); color: var(--lv-tx); border: 1px solid var(--line);
+  font: 800 11.5px/1.2 var(--font); letter-spacing: .05em; text-transform: uppercase; }
+.narrativa { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tabla tr.on td { background: color-mix(in srgb, var(--nav-ink) 8%, transparent); font-weight: 700; }

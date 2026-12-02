@@ -11,7 +11,10 @@ export class HidroService {
 
   readonly estaciones = computed(() => this.datos.estaciones.datos() ?? []);
   readonly avisos = computed(() => [...(this.datos.avisos.datos() ?? [])].sort(porGravedad));
-  readonly pronosticos = computed(() => [...(this.datos.pronosticos.datos() ?? [])].sort((a, b) => b.level.code - a.level.code));
+  /** Estaciones habilitadas para pronóstico: con su último pronóstico (vigente o no) o sin emisión. */
+  readonly pronosticosTodos = computed(() => this.datos.pronosticos.datos() ?? []);
+  /** Solo pronósticos vigentes, del más grave al menos grave (inicio). */
+  readonly pronosticos = computed(() => this.pronosticosTodos().filter(p => p.current).sort((a, b) => b.level.code - a.level.code));
 
   /** Estado frente al umbral; sin lectura o sin umbrales cuenta como 0 (sin dato) o 1 (normal). */
   readonly sobreUmbral = computed(() => this.estaciones().filter(e => estado(e) >= 2).sort((a, b) => estado(b) - estado(a)));
