@@ -10,11 +10,12 @@
     </div>
   </header>
 
-  <div class="pag-cuerpo">
+  <div class="pag-cuerpo" [class.ver-mapa]="vista() === 'mapa'">
     <aside class="lateral">
       <div class="tabs" role="tablist">
-        <button type="button" role="tab" [class.on]="pestana() === 'estado'" (click)="pestana.set('estado')">Estado</button>
-        <button type="button" role="tab" [class.on]="pestana() === 'estaciones'" (click)="pestana.set('estaciones')">Estaciones</button>
+        <button type="button" role="tab" [class.on]="vista() === 'lista' && pestana() === 'estado'" (click)="pestana.set('estado'); vista.set('lista')">Estado</button>
+        <button type="button" role="tab" [class.on]="vista() === 'lista' && pestana() === 'estaciones'" (click)="pestana.set('estaciones'); vista.set('lista')">Estaciones</button>
+        <button type="button" role="tab" class="solo-movil" [class.on]="vista() === 'mapa'" (click)="vista.set('mapa')">Mapa</button>
       </div>
       <div class="lateral-b">
         @if (pestana() === 'estado') {
@@ -78,13 +79,14 @@
     </div>
   </div>
 
+  <!-- Ficha de la estación en una ventana sobre el mapa, como el observatorio. -->
+  <dialog #ficha class="dlg ficha" aria-labelledby="ficha-t" (close)="cerrada()" (click)="fuera($event)">
   @if (sel(); as e) {
-    <section class="card estacion" aria-label="Ficha de la estación">
+      <div class="dlg-h"><h2 id="ficha-t">{{ e.stationName }}</h2>
+        <button type="button" class="cerrar" (click)="ficha.close()" aria-label="Cerrar ficha"><i class="bx bx-x"></i></button></div>
       <div class="est-h">
-        <div><span class="eyebrow">Estación</span><h2>{{ e.stationName }}</h2>
-          <span class="muted">{{ e.zoneName }} · Último dato {{ f.momento(fechaLectura(e)) }}</span></div>
+        <span class="muted">{{ e.zoneName }} · Último dato {{ f.momento(fechaLectura(e)) }}</span>
         <pc-nivel [nivel]="e.reading?.state ?? (e.reading ? 1 : 0)" modo="color" />
-        <button type="button" class="cerrar" (click)="elegir(null)" aria-label="Cerrar ficha"><i class="bx bx-x"></i></button>
       </div>
       <div class="est-b">
         <div class="est-izq">
@@ -110,23 +112,29 @@
             }
           </dl>
         </div>
-        <div class="est-graf">
-          <div class="eyebrow">{{ variable() === 'FLOW' ? 'Caudal' : 'Nivel' }}{{ grafico() ? ' (' + grafico()!.unidad + ')' : '' }}</div>
+        <div class="est-graf" #zonaGrafico>
+          <div class="graf-h"><span class="eyebrow">{{ variable() === 'FLOW' ? 'Caudal' : 'Nivel' }}</span>
+            @if (estadoGrafico() === 'ok' && grafico()!.medidas) {
+              <button type="button" class="icono" (click)="descargar()" title="Descargar gráfico (PNG)" aria-label="Descargar gráfico"><i class="bx bx-download"></i></button>
+            }</div>
           @switch (estadoGrafico()) {
             @case ('cargando') { <p class="vacio"><span class="spin"></span> Cargando hidrograma…</p> }
             @case ('error') { <p class="vacio">No se pudo obtener el hidrograma; intente en unos minutos.</p> }
             @case ('ok') {
-              <div [innerHTML]="grafico()!.svg | html"></div>
-              <div class="leg-graf"><span><i style="--c:#2563eb"></i>{{ escala() === 'DAILY' ? 'Promedio diario' : 'Dato horario' }}</span>
-                @if (grafico()!.umbrales) { <span><i style="--c:#d4c400"></i>Amarillo</span><span><i style="--c:#ffa500"></i>Naranja</span><span><i style="--c:#ff0000"></i>Rojo</span> }
+              @if (grafico()!.medidas; as m) {
+                <pc-grafico-flotante [svg]="grafico()!.svg" [medidas]="m" [puntos]="grafico()!.puntos" />
+              } @else { <div [innerHTML]="grafico()!.svg | html"></div> }
+              <div class="leg-graf"><span><i style="--c:#1d4ed8"></i>{{ escala() === 'DAILY' ? 'Promedio diario' : 'Datos horarios' }}</span>
+                @if (grafico()!.umbrales) { <span><i style="--c:#ff0000"></i>Umbral rojo</span><span><i style="--c:#ffa500"></i>Umbral naranja</span><span><i style="--c:#d4c400"></i>Umbral amarillo</span> }
                 @else { <span>Sin umbrales definidos</span> }</div>
+              <p class="nota">Las líneas de color marcan los umbrales de aviso de la estación. Información en tiempo casi real, sujeta a revisión y validación.</p>
             }
             @default { <p class="vacio">La estación no tiene datos recientes.</p> }
           }
         </div>
       </div>
-    </section>
   }
+  </dialog>
 
   <div class="kpis">
     <div><span class="eyebrow">Monitoreo hidrológico · todo el Perú</span><span>Reporte del {{ f.momento(H.ultimaLectura()) }} · todas las estaciones</span></div>

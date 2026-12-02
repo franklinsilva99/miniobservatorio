@@ -23,6 +23,9 @@ export const diaMes = (d: Date) => d.toLocaleDateString('es-PE', { ...TZ, day: '
 export const momento = (d: Date | null) => d ? `${diaMes(d)} · ${hm(d)} h` : '—';
 /** «26 de noviembre» */
 export const diaLargo = (d: Date) => d.toLocaleDateString('es-PE', { ...TZ, day: 'numeric', month: 'long' });
+/** «domingo, 29 de noviembre de 2026, 3:00 p. m.» (recuadro flotante, como el observatorio); sin hora: «domingo, 29 de noviembre de 2026». */
+export const fechaLarga = (d: Date, conHora = true) => d.toLocaleString('es-PE', { ...TZ, weekday: 'long', day: 'numeric', month: 'long',
+  year: 'numeric', ...(conHora ? { hour: 'numeric', minute: '2-digit', hour12: true } : {}) });
 export function relativo(x: Date, ahora = Date.now()): string {
   const m = Math.round((ahora - x.getTime()) / 60000);
   if (m < 1) return 'hace instantes';

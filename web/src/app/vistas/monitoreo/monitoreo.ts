@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, ElementRef, afterRenderEffect, computed, inject, input, signal, viewChild } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { catchError, combineLatest, map, of, startWith, switchMap } from 'rxjs';
@@ -6,17 +6,19 @@ import { HidroService, estado } from '../../core/hidro.service';
 import { marcadorEstacion, sinNulos, valorPrincipal } from '../../core/marcadores';
 import { Escala, EstacionPublica, HidrogramaPublico, Variable } from '../../core/modelo';
 import { EtiquetaNivel, EtiquetaTendencia } from '../../ui/etiquetas';
-import { chart, lineasUmbral, marcas } from '../../ui/graficos';
+import { descargarPng } from '../../ui/descarga';
+import { GraficoFlotante, PuntoFlotante } from '../../ui/grafico-flotante';
+import { Medidas, chart, lineasUmbral, marcas } from '../../ui/graficos';
 import { HtmlPipe } from '../../ui/html.pipe';
 import { Mapa } from '../../ui/mapa';
-import { NIVELES, diaLargo, estilo, fmt, hm, leerFecha, leerIso, momento, norm, titulo, unidad } from '../../ui/util';
+import { NIVELES, diaLargo, esc, estilo, fechaLarga, fmt, hm, leerFecha, leerIso, momento, norm, titulo, unidad } from '../../ui/util';
 
 type Carga = { estado: 'cargando' | 'error' | 'ok'; h?: HidrogramaPublico };
 
-/** Monitoreo hidrológico como el observatorio: estado, estaciones, mapa, indicadores y ficha con hidrograma. */
+/** Monitoreo hidrológico como el observatorio: estado, estaciones, mapa, indicadores y ficha con hidrograma en una ventana. */
 @Component({
   selector: 'pc-monitoreo',
-  imports: [Mapa, RouterLink, EtiquetaNivel, EtiquetaTendencia, HtmlPipe],
+  imports: [Mapa, RouterLink, EtiquetaNivel, EtiquetaTendencia, HtmlPipe, GraficoFlotante],
   templateUrl: './monitoreo.html',
   styleUrl: './monitoreo.scss',
 })
@@ -28,6 +30,10 @@ export class Monitoreo {
   private readonly router = inject(Router);
   protected readonly f = { fmt, hm, momento, titulo, estilo, unidad, valorPrincipal, NIVELES, diaLargo };
   protected readonly pestana = signal<'estado' | 'estaciones'>('estado');
+  /** Celular: lista o mapa (en pantalla ancha se ven juntos). */
+  protected readonly vista = signal<'lista' | 'mapa'>('lista');
+  private readonly ficha = viewChild.required<ElementRef<HTMLDialogElement>>('ficha');
+  private readonly zonaGrafico = viewChild<ElementRef<HTMLElement>>('zonaGrafico');
   protected readonly busqueda = signal('');
   protected readonly valores = signal(false);
   protected readonly escala = signal<Escala>('HOURLY');
@@ -53,24 +59,55 @@ export class Monitoreo {
   { initialValue: null });
   protected readonly estadoGrafico = computed(() => this.carga()?.estado ?? null);
 
-  /** Horario: las 72 h del hidrograma; diario: los últimos 60 días con dato. */
+  /** Horario: las 72 h del hidrograma; diario: los últimos 60 días con dato. Con recuadro flotante por dato. */
   protected readonly grafico = computed(() => {
     const h = this.carga()?.h;
     if (!h) return null;
+    const diario = h.scale === 'DAILY';
     let pts = h.points;
-    if (h.scale === 'DAILY') {
+    if (diario) {
       const ult = pts.map(p => p.value != null).lastIndexOf(true);
       pts = ult < 0 ? [] : pts.slice(Math.max(0, ult - 59), ult + 1);
     }
     const fechas = pts.map(p => leerIso(p.date));
-    const etiquetas = fechas.map(d => h.scale === 'DAILY' ? d.toLocaleDateString('es-PE', { day: '2-digit', month: 'short' }) : hm(d));
-    return {
-      unidad: unidad(h.unit),
-      svg: chart({ ser: [{ v: pts.map(p => p.value ?? null), c: '#2563eb', pts: true, hueco: h.scale === 'DAILY' ? 1 : 12 }],
-        thr: lineasUmbral(h.thresholds), xl: marcas(etiquetas, 10), w: 1200, h: 300, aria: `Hidrograma de ${h.stationName}` }),
-      umbrales: !!h.thresholds,
-    };
+    const etiquetas = fechas.map(d => diario ? d.toLocaleDateString('es-PE', { day: '2-digit', month: 'short' }) : hm(d));
+    const var_ = h.variable === 'FLOW' ? 'Caudal' : 'Nivel', un = unidad(h.unit);
+    const v = pts.map(p => p.value ?? null);
+    const thr = lineasUmbral(h.thresholds);
+    let medidas: Medidas | undefined;
+    const svg = chart({ medir: m => (medidas = m), ser: [{ v, c: '#1d4ed8', w: 2.4, pts: true, hueco: diario ? 1 : 12 }], thr,
+      xl: marcas(etiquetas, 10), w: 760, h: 320, ytit: esc(`${var_} (${un})`), aria: esc(`Hidrograma de ${h.stationName}`) });
+    const umbrales = thr.map(t => ({ t: `Umbral ${t.l.toLowerCase()}`, v: `${fmt(t.v)} ${un}`, c: t.c })).reverse();
+    const puntos = v.flatMap((x, i): PuntoFlotante[] => x == null ? [] : [{ i, v: x, fecha: fechaLarga(fechas[i], !diario),
+      filas: [{ t: diario ? `${var_} promedio` : var_, v: `${fmt(x)} ${un}`, fuerte: true }, ...umbrales] }]);
+    return { unidad: un, variable: var_, svg, medidas, puntos, umbrales: !!h.thresholds, diario };
   });
+
+  constructor() {
+    /* La ventana se abre al elegir una estación (lista, mapa o enlace) y se cierra al quitarla. */
+    afterRenderEffect(() => {
+      const d = this.ficha().nativeElement, e = this.sel();
+      if (e && !d.open) d.showModal();
+      else if (!e && d.open) d.close();
+    });
+  }
+
+  /** Esc, botón cerrar o clic fuera: quita la estación de la dirección. */
+  cerrada(): void {
+    if (this.sel()) this.elegir(null);
+  }
+
+  fuera(e: MouseEvent): void {
+    if (e.target === this.ficha().nativeElement) this.ficha().nativeElement.close();
+  }
+
+  descargar(): void {
+    const svg = this.zonaGrafico()?.nativeElement.querySelector('svg'), e = this.sel(), g = this.grafico();
+    if (!svg || !e || !g) return;
+    descargarPng(svg, `hidrograma-${e.stationCode}-${g.diario ? 'diario' : 'horario'}.png`,
+      `${e.stationName} · ${g.variable} ${g.diario ? 'diario' : 'horario'} (${g.unidad})`,
+      `${titulo(e.waterBodyType)} ${titulo(e.waterBody)} · Último dato ${momento(this.fechaLectura(e))} · SENAMHI, portal de contingencia`);
+  }
 
   elegir(id: string | null): void {
     this.router.navigate([], { queryParams: { estacion: id }, replaceUrl: true });

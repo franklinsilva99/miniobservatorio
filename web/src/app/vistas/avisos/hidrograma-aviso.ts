@@ -3,7 +3,7 @@
 import { AvisoDetalle, Umbrales } from '../../core/modelo';
 import { chart, Franja, marcas, Medidas } from '../../ui/graficos';
 import { PuntoFlotante } from '../../ui/grafico-flotante';
-import { esc, fmt, leerIso, titulo, unidad } from '../../ui/util';
+import { esc, fechaLarga, fmt, leerIso, titulo, unidad } from '../../ui/util';
 
 /** Colores de las franjas y de la leyenda (amarillo, naranja y rojo oficiales). */
 export const COLOR_FRANJA = { yellow: '#ffff00', orange: '#ffa500', red: '#ff0000' } as const;
@@ -50,10 +50,6 @@ export function rejillaHoraria(d: AvisoDetalle): { v: (number | null)[]; xl: [nu
 /** Hidrograma listo para el recuadro flotante: SVG, escalas y, por cada dato, fecha, valor y umbrales. */
 export interface HidrogramaSvg { svg: string; medidas: Medidas; puntos: PuntoFlotante[]; }
 
-/** «domingo, 29 de noviembre de 2026, 3:00 p. m.», como el observatorio. */
-const fechaLarga = (t: number) => new Date(t).toLocaleString('es-PE', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long',
-  year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true });
-
 /** null si el aviso no guardó serie. */
 export function graficoAviso(d: AvisoDetalle): HidrogramaSvg | null {
   const r = rejillaHoraria(d);
@@ -76,7 +72,7 @@ export function graficoAviso(d: AvisoDetalle): HidrogramaSvg | null {
   const umbrales = u ? [{ t: 'Umbral amarillo', v: `${fmt(u.yellow)} ${un}`, c: COLOR_FRANJA.yellow },
     { t: 'Umbral naranja', v: `${fmt(u.orange)} ${un}`, c: COLOR_FRANJA.orange },
     { t: 'Umbral rojo', v: `${fmt(u.red)} ${un}`, c: COLOR_FRANJA.red }] : [];
-  const puntos = r.v.flatMap((v, i): PuntoFlotante[] => v == null ? [] : [{ i, v, fecha: fechaLarga(r.t0 + i * HORA),
+  const puntos = r.v.flatMap((v, i): PuntoFlotante[] => v == null ? [] : [{ i, v, fecha: fechaLarga(new Date(r.t0 + i * HORA)),
     filas: [{ t: var_, v: `${fmt(v)} ${un}`, fuerte: true }, ...umbrales] }]);
   return { svg, medidas, puntos };
 }

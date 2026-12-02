@@ -234,3 +234,11 @@ footer .container{display:flex;gap:8px 24px;justify-content:space-between;flex-w
 .hdr__theme-opt .bx,.hdr__burger .bx{font-size:1.25rem}
 .hdr__modo .bx{font-size:1rem}
 .banner .bx{font-size:20px;color:#d97706}
+
+/* Pestaña «Mapa» solo en celular (avisos, monitoreo, pronóstico): en pantalla ancha la lista y el mapa se ven juntos. */
+.solo-movil{display:none}
+@media (max-width:760px){
+  .solo-movil{display:block}
+  .pag-cuerpo.ver-mapa .lateral-b{display:none}
+  .pag-cuerpo:not(.ver-mapa) .mapa-zona{display:none}
+}
