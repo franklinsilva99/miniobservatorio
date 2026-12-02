@@ -27,8 +27,8 @@ export class App {
   private readonly url = toSignal(this.router.events.pipe(
     filter(e => e instanceof NavigationEnd), map(e => (e as NavigationEnd).urlAfterRedirects)), { initialValue: '' });
   protected readonly enHidrologia = computed(() => this.url().startsWith('/hidrologia'));
-  /** En Avisos el mapa ocupa la pantalla, como en el observatorio: los accesos directos quedan en el inicio y las demás páginas. */
-  protected readonly conAccesos = computed(() => !this.url().startsWith('/hidrologia/avisos'));
+  /** En Avisos, Monitoreo y Pronóstico el mapa ocupa la pantalla, como en el observatorio: los accesos directos quedan en el inicio. */
+  protected readonly conAccesos = computed(() => !this.enHidrologia());
 
   constructor() {
     afterNextRender(() => {
