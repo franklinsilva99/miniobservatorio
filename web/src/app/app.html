@@ -69,6 +69,20 @@
 </main>
 
 <footer><div class="container">
-  <span>© {{ anio }} SENAMHI · {{ CONFIG.institucion.nombre }}</span>
-  <span>Portal de Contingencia · canal alterno de difusión</span>
+  <span class="pie-copia">© {{ anio }} SENAMHI · {{ CONFIG.institucion.nombre }} · Portal de Contingencia</span>
+  <div class="pie-der">
+    <nav class="pie-enlaces" aria-label="Enlaces del SENAMHI">
+      @for (e of CONFIG.pie.enlaces; track e.url) { <a [href]="e.url" target="_blank" rel="noopener">{{ e.texto }}</a> }
+    </nav>
+    <div class="pie-redes" aria-label="Aplicación móvil del SENAMHI">
+      @for (r of CONFIG.pie.apps; track r.red) {
+        <a [href]="r.url" target="_blank" rel="noopener" class="red red--{{ r.red }}" [attr.aria-label]="r.nombre" [title]="r.nombre"><i class="bx {{ r.icono }}"></i></a>
+      }
+    </div>
+    <div class="pie-redes" aria-label="Redes sociales del SENAMHI">
+      @for (r of CONFIG.pie.redes; track r.red) {
+        <a [href]="r.url" target="_blank" rel="noopener" class="red red--{{ r.red }}" [attr.aria-label]="r.nombre" [title]="r.nombre"><i class="bx {{ r.icono }}"></i></a>
+      }
+    </div>
+  </div>
 </div></footer>

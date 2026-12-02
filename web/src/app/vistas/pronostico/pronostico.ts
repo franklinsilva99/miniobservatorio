@@ -66,9 +66,10 @@ export class Pronostico {
     return this.filas().filter(x => !q || norm(`${x.p.stationName} ${x.p.waterBody} ${x.p.department} ${x.p.stationCode}`).includes(q))
       .sort((a, b) => b.n - a.n || a.p.stationName.localeCompare(b.p.stationName));
   });
+  /** Círculos como el observatorio; el cuadrado queda solo en el mapa de inicio, donde se mezcla con el monitoreo. */
   protected readonly marcadores = computed(() => sinNulos(this.filas().map((x): Marcador | null =>
     x.p.latitude == null || x.p.longitude == null ? null : {
-      id: 'p-' + x.p.stationCode, lat: x.p.latitude, lon: x.p.longitude, forma: 'pronostico', fondo: estilo(x.n).bg,
+      id: 'p-' + x.p.stationCode, lat: x.p.latitude, lon: x.p.longitude, forma: 'punto', fondo: estilo(x.n).bg,
       apagado: x.n === 0, valor: valorDia(x) ?? undefined,
       titulo: `${titulo(x.p.stationName)} · ${x.n ? NIVELES[x.n].color : 'Sin pronóstico ese día'}`,
     })));
