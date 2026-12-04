@@ -1,7 +1,7 @@
 /* Nombres propios del portal sobre el mapa base: centros poblados del Censo 2017 (INEI, servicio de la ANA) y nombres de
    departamentos, con el aspecto del observatorio: sin puntos, bien espaciados y, si chocan, gana el de más población. */
 import type { Feature, FeatureCollection, Point, Polygon, Position } from 'geojson';
-import type { LayerSpecification } from 'maplibre-gl';
+import type { LayerSpecification, Map as MapaGl } from 'maplibre-gl';
 
 /** Nivel distrital: el centro poblado principal de cada distrito y las ciudades (≈230 KB). */
 export const ARCHIVO_CENTROS_POBLADOS = 'geo/centros-poblados.geojson';
@@ -89,4 +89,22 @@ function centro(r: Position[]): Position {
     a += k; cx += (x + x2) * k; cy += (y + y2) * k;
   }
   return a ? [+(cx / (3 * a)).toFixed(4), +(cy / (3 * a)).toFixed(4)] : r[0];
+}
+
+/**
+ * Centros poblados del INEI: se descargan recién al acercarse (al cambiar el tema se vuelven a poner con el nuevo estilo).
+ * Los pueblos van debajo de los distritales: MapLibre ubica primero los nombres de las capas de arriba.
+ */
+export function agregarCentrosPoblados(mapa: MapaGl, oscuro: boolean): void {
+  if (!mapa.isStyleLoaded()) return;
+  const z = mapa.getZoom();
+  const url = (a: string) => new URL(a, document.baseURI).href;
+  if (z >= ZOOM_CENTROS_POBLADOS && !mapa.getSource('ccpp')) {
+    mapa.addSource('ccpp', { type: 'geojson', data: url(ARCHIVO_CENTROS_POBLADOS) });
+    capasCentrosPoblados(oscuro).forEach(c => mapa.addLayer(c, mapa.getLayer('dep-nombre') ? 'dep-nombre' : undefined));
+  }
+  if (z >= ZOOM_PUEBLOS - 0.5 && !mapa.getSource('pueblos')) {
+    mapa.addSource('pueblos', { type: 'geojson', data: url(ARCHIVO_PUEBLOS) });
+    capasPueblos(oscuro).forEach(c => mapa.addLayer(c, 'ccpp-ciudad'));
+  }
 }

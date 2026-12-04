@@ -11,11 +11,12 @@ import { EtiquetaNivel } from '../../ui/etiquetas';
 import { GraficoFlotante } from '../../ui/grafico-flotante';
 import { HtmlPipe } from '../../ui/html.pipe';
 import { Mapa, Marcador } from '../../ui/mapa';
-import { NIVELES, estilo, fechaLarga, fmt, norm, titulo, unidad } from '../../ui/util';
+import { NIVELES, estilo, fmt, norm, titulo, unidad } from '../../ui/util';
 import {
   FilaDia, chipsUmbral, diaCorto, diaLargo, diasPronosticados, estadoPronosticado, filasDelDia, graficoPronostico, hoyLima,
   narrativa, nombreDia, valorDia,
 } from './pronostico-dia';
+import { descargarReportePronostico } from './reporte-pronostico';
 
 type Serie = { s?: SeriePronostico; error?: boolean };
 
@@ -36,8 +37,7 @@ export class Pronostico {
   protected readonly H = inject(HidroService);
   private readonly router = inject(Router);
   protected readonly f = { fmt, titulo, estilo, unidad, NIVELES, nombreDia, diaLargo, diaCorto, valorDia, estadoPronosticado };
-  protected readonly generado = signal<Date | null>(null);
-  protected readonly fl = (d: Date | null) => d ? fechaLarga(d) : '—';
+  protected readonly generando = signal(false);
   protected readonly pestana = signal<'estado' | 'estaciones'>('estado');
   protected readonly vista = signal<'lista' | 'mapa'>('lista');
   protected readonly busqueda = signal('');
@@ -123,17 +123,19 @@ export class Pronostico {
       `${titulo(p.waterBody)} · Emisión del ${diaCorto(p.issueDate)} · SENAMHI, portal de contingencia`);
   }
 
-  /** Reporte: cada estación con su valor y nivel en todos los días, de la más grave a la normal y luego por nombre. */
-  protected readonly reporte = computed(() => this.todas().map(p => ({
-    p, dias: this.dias().map(d => { const x = p.days.find(y => y.date === d) ?? null; return { d: x, n: x ? x.level.code || 1 : 0 }; }),
-  })).map(r => ({ ...r, peor: Math.max(0, ...r.dias.map(c => c.n)) }))
-    .sort((a, b) => b.peor - a.peor || a.p.stationName.localeCompare(b.p.stationName)));
-
-  /** Reporte con la impresión del navegador (guardar como PDF), como el del aviso. */
-  imprimir(): void {
-    this.generado.set(new Date());
-    this.ficha().nativeElement.close();
-    setTimeout(() => window.print());
+  /** Reporte PDF con el día elegido en el mapa y todos los días en la tabla; se descarga directo. */
+  async descargarReporte(): Promise<void> {
+    if (this.generando()) return;
+    this.generando.set(true);
+    try {
+      await descargarReportePronostico({ todas: this.todas(), dias: this.dias(), dia: this.dia(), filas: this.filas(),
+        marcadores: this.marcadores(), emision: this.emision(), caudalMasAlto: this.caudalMasAlto(),
+        recibido: this.H.datos.pronosticos.recibido() });
+    } catch {
+      alert('No se pudo generar el reporte. Intente de nuevo en unos segundos.');
+    } finally {
+      this.generando.set(false);
+    }
   }
 
   /** Días entre la emisión y el último día pronosticado, contando ambos. */

@@ -34,11 +34,3 @@
   .av-izq { border-right: 0; border-bottom: 1px solid var(--line); max-height: none; }
   .av-mapa { min-height: 420px; }
 }
-/* Reporte: una columna, sin pestañas, con mapa y gráfico. */
-@media print {
-  .av-cuerpo { display: block; height: auto; border: 0; }
-  .av-izq, .av-der { border: 0; overflow: visible; }
-  .av-mapa { height: 420px; break-inside: avoid; }
-  .tabs, .ver-mas, .niveles { display: none; }
-  .desc.corta { max-height: none; -webkit-mask-image: none; mask-image: none; }
-}

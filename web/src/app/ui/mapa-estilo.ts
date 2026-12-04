@@ -125,6 +125,20 @@ export async function hayMapaBase(): Promise<boolean> {
   }
 }
 
+/** Librería, mapa base y límites departamentales: se cargan una vez para todos los mapas (pantalla y reportes). */
+export interface RecursosMapa { gl: typeof import('maplibre-gl'); base: boolean; deps: FeatureCollection; }
+let recursos: Promise<RecursosMapa> | null = null;
+
+export function cargarMapa(): Promise<RecursosMapa> {
+  return recursos ??= Promise.all([
+    import('maplibre-gl').then(m => (m.default ?? m) as typeof import('maplibre-gl')), import('pmtiles'), hayMapaBase(), leerDepartamentos(),
+  ]).then(([gl, { Protocol }, base, deps]) => {
+    /* El protocolo pmtiles se registra una sola vez. */
+    if (base) gl.addProtocol('pmtiles', new Protocol().tile);
+    return { gl, base, deps };
+  }).catch(e => { recursos = null; throw e; });
+}
+
 export async function leerDepartamentos(): Promise<FeatureCollection> {
   const r = await fetch(raiz() + ARCHIVO_DEPARTAMENTOS);
   if (!r.ok) throw new Error(ARCHIVO_DEPARTAMENTOS);

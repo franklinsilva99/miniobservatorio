@@ -12,6 +12,7 @@ El mapa se sirve desde el propio portal. No usa teselas ni servicios de terceros
 | `public/geo/centros-poblados.geojson` | Centros poblados del Censo 2017 (INEI, servicio de la ANA) hasta el nivel distrital: el principal de cada distrito y las ciudades (1 917 puntos, ≈230 KB) | Sí |
 | `public/geo/pueblos.geojson` | Los demás centros poblados de 100 habitantes o más (19 917 puntos, ≈2,4 MB; 370 KB comprimido). Se descarga al acercarse (zoom 9) y, si dos nombres chocan, se muestra el más poblado | Sí |
 | `public/geo/departamentos.geojson` | Límites departamentales del INEI publicados por la ANA (misma copia que `Frontend/src/assets/geo`) | Sí |
+| `public/img/mapa-peru.jpg` | Mapa del Perú de los reportes PDF de monitoreo y pronóstico, ya dibujado (≈280 KB). Sus bordes están en `src/app/ui/mapa-peru.ts` | Sí |
 
 Si falta `peru.pmtiles`, el mapa muestra solo el agua, la tierra y los departamentos. Sin `relieve.pmtiles` el mapa funciona igual, sin sombreado.
 
@@ -44,6 +45,18 @@ node tools/centros-poblados.mjs
 ```
 
 El script descarga los 94 922 centros poblados del servicio `ONRH/CCPP_2017` de la ANA en páginas de 2 000. Además, corrige la Ñ, que el servicio entrega como «?», deja los números romanos en mayúscula y separa el más poblado de cada distrito y las ciudades (`centros-poblados.geojson`) de los demás pueblos de 100 habitantes o más (`pueblos.geojson`). Los nombres vienen sin tildes desde la fuente.
+
+## Mapa de los reportes PDF
+
+Los reportes de monitoreo y pronóstico dibujan las estaciones sobre `public/img/mapa-peru.jpg`, que es el mismo mapa base del portal ya dibujado. Por eso se descargan al instante. El mapa del reporte de un aviso sí se dibuja en el navegador, al abrir la página del aviso.
+
+Regenerar la imagen solo si cambian el mapa base, su estilo o el tamaño del mapa del reporte:
+
+```bash
+node tools/mapa-reporte.mjs
+```
+
+Requiere `public/mapa/peru.pmtiles`, Node 22 o superior y Chrome o Edge (si no están en la ruta habitual, su ruta va en la variable `CHROME`). Usa el esbuild que instala Angular. Actualiza la imagen y `src/app/ui/mapa-peru.ts`; los dos archivos se suben juntos a git.
 
 ## Fuentes y sprites
 

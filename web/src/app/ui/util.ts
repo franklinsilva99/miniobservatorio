@@ -13,6 +13,8 @@ export const norm = (s: string) => String(s).normalize('NFD').replace(/[̀-ͯ]/g
 /** «RÍO HUALLAGA» → «Río Huallaga». */
 export const titulo = (t: string | null | undefined) =>
   t ? t.toLowerCase().replace(/(^|[\s(/.-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase()) : '';
+/** «RÍO NAPO» o «NAPO» → «Río Napo». */
+export const rio = (t: string | null | undefined) => { const x = titulo(t); return /^r[ií]o /i.test(x) ? x : 'Río ' + x; };
 
 /* ---------- fechas: siempre en hora de Lima ---------- */
 const TZ = { timeZone: 'America/Lima' } as const;

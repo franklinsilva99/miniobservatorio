@@ -14,6 +14,7 @@ import { Mapa } from '../../ui/mapa';
 import { Acerca } from '../../ui/acerca';
 import { hoyLima } from '../pronostico/pronostico-dia';
 import { NIVELES, TENDENCIA, diaLargo, esc, estilo, fechaLarga, fmt, hm, leerFecha, leerIso, momento, norm, titulo, unidad } from '../../ui/util';
+import { descargarReporteMonitoreo } from './reporte-monitoreo';
 
 type Carga = { estado: 'cargando' | 'error' | 'ok'; h?: HidrogramaPublico };
 
@@ -58,11 +59,7 @@ export class Monitoreo {
   });
   protected readonly marcadores = computed(() => sinNulos(this.H.estaciones().map(marcadorEstacion)));
   protected readonly estadoDe = estado;
-  /** Reporte: todas las estaciones, de la más grave a la normal y luego por nombre. */
-  protected readonly porEstado = computed(() => [...this.H.estaciones()]
-    .sort((a, b) => estado(b) - estado(a) || a.stationName.localeCompare(b.stationName)));
-  protected readonly generado = signal<Date | null>(null);
-  protected readonly fl = (d: Date | null) => d ? fechaLarga(d) : '—';
+  protected readonly generando = signal(false);
 
   private readonly carga = toSignal(combineLatest([toObservable(this.sel), toObservable(this.variable), toObservable(this.escala),
     toObservable(this.fechaGrafico)]).pipe(
@@ -149,11 +146,17 @@ export class Monitoreo {
     return u ? `${diaLargo(u)} a las ${hm(u)} h` : '—';
   }
 
-  /** Reporte con la impresión del navegador (guardar como PDF), como el del aviso. */
-  imprimir(): void {
-    this.generado.set(new Date());
-    this.ficha().nativeElement.close();
-    setTimeout(() => window.print());
+  /** Reporte PDF de toda la red; se descarga directo. */
+  async descargarReporte(): Promise<void> {
+    if (this.generando()) return;
+    this.generando.set(true);
+    try {
+      await descargarReporteMonitoreo(this.H);
+    } catch {
+      alert('No se pudo generar el reporte. Intente de nuevo en unos segundos.');
+    } finally {
+      this.generando.set(false);
+    }
   }
 
   protected fechaLectura(e: EstacionPublica): Date | null {

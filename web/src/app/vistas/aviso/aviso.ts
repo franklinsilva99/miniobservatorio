@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, afterRenderEffect, computed, inject, input, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
@@ -9,11 +9,10 @@ import { EtiquetaNivel, EtiquetaTendencia } from '../../ui/etiquetas';
 import { GraficoFlotante } from '../../ui/grafico-flotante';
 import { AcercaAvisos } from '../../ui/acerca-avisos';
 import { Mapa, Marcador } from '../../ui/mapa';
-import { estilo, fmt, titulo, unidad } from '../../ui/util';
+import { Encuadre, fondoZona } from '../../ui/mapa-imagen';
+import { estilo, fmt, rio, titulo, unidad } from '../../ui/util';
 import { COLOR_FRANJA, graficoAviso, lecturaPeriodo, registro, tituloHidrograma } from '../avisos/hidrograma-aviso';
-
-/** «RÍO NAPO» o «NAPO» → «Río Napo». */
-const rio = (t: string | null | undefined) => { const x = titulo(t); return /^r[ií]o /i.test(x) ? x : 'Río ' + x; };
+import { descargarReporteAviso } from './reporte-aviso';
 
 type Carga = { estado: 'cargando' | 'ok' | 'error'; d?: AvisoDetalle };
 
@@ -37,6 +36,7 @@ export class Aviso {
   protected readonly nivelVisto = signal<number | null>(null);
   protected readonly verMas = signal(false);
   protected readonly centroSel = signal<string | null>(null);
+  protected readonly generando = signal(false);
 
   protected readonly carga = toSignal(toObservable(this.id).pipe(
     switchMap(id => !id ? of<Carga>({ estado: 'error' }) : this.H.datos.detalleAviso(+id).pipe(
@@ -70,7 +70,7 @@ export class Aviso {
     return [...centros, estacion].filter((m): m is Marcador => !!m);
   });
   /** La estación y sus centros poblados con un margen; un solo punto, unos 15 km alrededor. */
-  protected readonly encuadre = computed<[number, number, number, number] | null>(() => {
+  protected readonly encuadre = computed<Encuadre | null>(() => {
     const ms = this.marcadores();
     if (!ms.length) return null;
     const lon = ms.map(m => m.lon), lat = ms.map(m => m.lat), m = 0.12;
@@ -82,7 +82,24 @@ export class Aviso {
     this.centroSel.set('c-' + i);
   }
 
-  imprimir(): void {
-    window.print();
+  constructor() {
+    /* El mapa del reporte se dibuja por detrás al abrir el aviso: «Descargar reporte» queda inmediato. */
+    afterRenderEffect(() => {
+      const e = this.encuadre();
+      if (e && this.d()) fondoZona(e).catch(() => undefined);
+    });
+  }
+
+  async descargarReporte(): Promise<void> {
+    const d = this.d();
+    if (!d || this.generando()) return;
+    this.generando.set(true);
+    try {
+      await descargarReporteAviso({ d, publico: this.publico(), marcadores: this.marcadores(), encuadre: this.encuadre() });
+    } catch {
+      alert('No se pudo generar el reporte. Intente de nuevo en unos segundos.');
+    } finally {
+      this.generando.set(false);
+    }
   }
 }

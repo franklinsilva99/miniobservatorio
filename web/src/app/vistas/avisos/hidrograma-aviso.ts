@@ -50,8 +50,8 @@ export function rejillaHoraria(d: AvisoDetalle): { v: (number | null)[]; xl: [nu
 /** Hidrograma listo para el recuadro flotante: SVG, escalas y, por cada dato, fecha, valor y umbrales. */
 export interface HidrogramaSvg { svg: string; medidas: Medidas; puntos: PuntoFlotante[]; }
 
-/** null si el aviso no guardó serie. */
-export function graficoAviso(d: AvisoDetalle): HidrogramaSvg | null {
+/** null si el aviso no guardó serie. w y h: tamaño del dibujo (el del reporte PDF es más ancho). */
+export function graficoAviso(d: AvisoDetalle, w = 360, h = 240): HidrogramaSvg | null {
   const r = rejillaHoraria(d);
   if (!r) return null;
   const u = d.thresholds;
@@ -64,7 +64,7 @@ export function graficoAviso(d: AvisoDetalle): HidrogramaSvg | null {
     thr: !u && d.redThreshold != null ? [{ v: d.redThreshold, c: COLOR_FRANJA.red, l: 'Umbral rojo' }] : [],
     incluir: u ? [u.yellow, u.orange, u.red] : [d.redThreshold],
     corte: r.ultimo < r.v.length - 1 ? r.ultimo : null,
-    xl: r.xl, w: 360, h: 240, ytit: esc(`${var_} (${unidad(d.unit)})`),
+    xl: r.xl, w, h, ytit: esc(`${var_} (${unidad(d.unit)})`),
     aria: esc(`${tituloHidrograma(d)}, aviso ${d.number}`),
   });
   if (!medidas) return null;

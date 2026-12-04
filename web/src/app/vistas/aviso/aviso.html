@@ -10,7 +10,7 @@
         <span class="dato">Emitido <b>{{ publico()?.emissionDate ?? d.emissionDate }}</b></span>
         @if (publico(); as a) { <span class="estado-av" [class.fin]="a.status !== 'Vigente'">{{ a.status }}</span> }
         <pc-nivel [nivel]="d.level" class="grande" />
-        <button type="button" class="btn" (click)="imprimir()"><i class="bx bx-download"></i>Descargar reporte</button>
+        <button type="button" class="btn" (click)="descargarReporte()" [disabled]="generando()">@if (generando()) {<span class="spin"></span>Generando…} @else {<i class="bx bx-download"></i>Descargar reporte}</button>
       </div>
     }
   </header>

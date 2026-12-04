@@ -3,15 +3,9 @@ import type { FeatureCollection } from 'geojson';
 import type { Map as MapaGl, Marker } from 'maplibre-gl';
 
 import { TemaService } from '../core/tema.service';
-import { colorPorDepartamento, estiloMapa, hayMapaBase, leerDepartamentos, LIMITES, PERU } from './mapa-estilo';
-import {
-  ARCHIVO_CENTROS_POBLADOS, ARCHIVO_PUEBLOS, capasCentrosPoblados, capasPueblos, IMAGEN_CAJA, imagenCaja, ZOOM_CENTROS_POBLADOS,
-  ZOOM_PUEBLOS,
-} from './mapa-textos';
+import { cargarMapa, colorPorDepartamento, estiloMapa, LIMITES, PERU } from './mapa-estilo';
+import { agregarCentrosPoblados, IMAGEN_CAJA, imagenCaja } from './mapa-textos';
 import { norm } from './util';
-
-/** El protocolo pmtiles se registra una sola vez para todos los mapas. */
-let protocolo = false;
 
 /** Marcador: punto de monitoreo (círculo), aviso (antena, como el observatorio), pronóstico (cuadrado) o centro poblado (casa). */
 export interface Marcador {
@@ -70,16 +64,10 @@ export class Mapa {
   }
 
   private async crear(): Promise<void> {
-    const [gl, { Protocol }, base, deps] = await Promise.all([
-      import('maplibre-gl').then(m => (m.default ?? m) as typeof import('maplibre-gl')), import('pmtiles'), hayMapaBase(), leerDepartamentos(),
-    ]);
+    const { gl, base, deps } = await cargarMapa();
     this.gl = gl;
     this.base = base;
     this.deps = deps;
-    if (base && !protocolo) {
-      gl.addProtocol('pmtiles', new Protocol().tile);
-      protocolo = true;
-    }
     const mapa = new gl.Map({
       container: this.lienzo().nativeElement,
       style: estiloMapa(this.tema.oscuro(), base, deps),
@@ -121,23 +109,8 @@ export class Mapa {
     this.enfocar(this.seleccion());
   }
 
-  /**
-   * Centros poblados del INEI: se descargan recién al acercarse y se vuelven a poner si cambia el tema (nuevo estilo).
-   * Los pueblos van debajo de los distritales: MapLibre ubica primero los nombres de las capas de arriba.
-   */
   private centrosPoblados(): void {
-    const mapa = this.mapa;
-    if (!mapa || !mapa.isStyleLoaded()) return;
-    const z = mapa.getZoom(), oscuro = this.tema.oscuro();
-    const url = (a: string) => new URL(a, document.baseURI).href;
-    if (z >= ZOOM_CENTROS_POBLADOS && !mapa.getSource('ccpp')) {
-      mapa.addSource('ccpp', { type: 'geojson', data: url(ARCHIVO_CENTROS_POBLADOS) });
-      capasCentrosPoblados(oscuro).forEach(c => mapa.addLayer(c, mapa.getLayer('dep-nombre') ? 'dep-nombre' : undefined));
-    }
-    if (z >= ZOOM_PUEBLOS - 0.5 && !mapa.getSource('pueblos')) {
-      mapa.addSource('pueblos', { type: 'geojson', data: url(ARCHIVO_PUEBLOS) });
-      capasPueblos(oscuro).forEach(c => mapa.addLayer(c, 'ccpp-ciudad'));
-    }
+    if (this.mapa) agregarCentrosPoblados(this.mapa, this.tema.oscuro());
   }
 
   acercar(): void { this.mapa?.zoomIn(); }

@@ -23,6 +23,7 @@
     "@protomaps/basemaps": "^5.7.2",
     "boxicons": "^2.1.4",
     "maplibre-gl": "^5.24.1",
+    "pdfmake": "^0.3.16",
     "pmtiles": "^4.5.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
@@ -32,6 +33,7 @@
     "@angular/cli": "^21.2.31",
     "@angular/compiler-cli": "^21.2.0",
     "@types/node": "^20.17.19",
+    "@types/pdfmake": "^0.3.5",
     "prettier": "^3.8.1",
     "typescript": "~5.9.2"
   }
