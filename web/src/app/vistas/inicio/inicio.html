@@ -22,7 +22,7 @@
 
   <!-- Mapa -->
   <section class="card mapa-ini" aria-label="Mapa nacional">
-    <pc-mapa [marcadores]="marcadores()" [poligonos]="poligonos()" [seleccion]="fichaMapa() ? 'z-' + fichaMapa()!.c_cod_zona : null"
+    <pc-mapa [marcadores]="marcadores()" [poligonos]="poligonos()" [local]="true" [seleccion]="fichaMapa() ? 'z-' + fichaMapa()!.c_cod_zona : null"
              etiqueta="Mapa nacional de estaciones, avisos y pronósticos" (elegir)="abrir($event)" />
     @if (fichaMapa(); as z) {
       <pc-ficha-zona [zona]="z" [dia]="hoyMeteo()" [enlace]="true" (cerrar)="zonaMapa.set(null)" />

@@ -74,7 +74,7 @@
     </aside>
 
     <div class="mapa-zona">
-      <pc-mapa [marcadores]="marcadores()" [seleccion]="sel() ? 'z-' + sel()!.c_cod_zona : null"
+      <pc-mapa [marcadores]="marcadores()" [seleccion]="sel() ? 'z-' + sel()!.c_cod_zona : null" [local]="true" [ubicable]="true"
                etiqueta="Mapa del pronóstico meteorológico" (elegir)="elegir($event.slice(2))" />
       <div class="flotante">
         <h3>Pronóstico · {{ dia() ? f.diaCorto(dia()!) : '—' }}</h3>

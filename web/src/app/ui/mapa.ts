@@ -1,8 +1,9 @@
 import { afterNextRender, Component, DestroyRef, effect, ElementRef, inject, input, output, viewChild } from '@angular/core';
-import type { FeatureCollection } from 'geojson';
+import type { FeatureCollection, Position } from 'geojson';
 import type { GeoJSONSource, Map as MapaGl, Marker } from 'maplibre-gl';
 
 import { TemaService } from '../core/tema.service';
+import { Punto, UbicacionService } from '../core/ubicacion.service';
 import { cargarMapa, colorPorDepartamento, estiloMapa, LIMITES, PERU } from './mapa-estilo';
 import { agregarCentrosPoblados, IMAGEN_CAJA, imagenCaja } from './mapa-textos';
 import { norm } from './util';
@@ -43,11 +44,19 @@ export class Mapa {
   readonly encuadre = input<[number, number, number, number] | null>(null);
   /** Polígonos de un aviso meteorológico; cada entidad con su nivel `n` (1 a 4), coloreada como el observatorio. */
   readonly poligonos = input<FeatureCollection | null>(null);
+  /** Abre acercado al departamento de la persona (su ubicación o la estación elegida en «Tiempo en…»). */
+  readonly local = input(false);
+  /** Muestra el botón «Mi ubicación» (si el navegador puede responder: HTTPS o localhost). */
+  readonly ubicable = input(false);
   readonly elegir = output<string>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly lienzo = viewChild.required<ElementRef<HTMLDivElement>>('lienzo');
   private readonly tema = inject(TemaService);
+  protected readonly ubicacion = inject(UbicacionService);
+  /** Último foco aplicado: si cambia porque la persona eligió otro lugar, el mapa va ahí aunque lo haya movido. */
+  private focoPrevio: Punto | null = null;
+  private pedidoPrevio = 0;
   private mapa?: MapaGl;
   private gl?: typeof import('maplibre-gl');
   private base = false;
@@ -64,6 +73,7 @@ export class Mapa {
     effect(() => this.dibujarPoligonos(this.poligonos()));
     effect(() => this.enfocar(this.seleccion()));
     effect(() => { if (this.encuadre() && !this.tocado) this.encuadrar(); });
+    effect(() => this.seguirFoco(this.foco(), this.ubicacion.pedido()));
     effect(() => {
       const oscuro = this.tema.oscuro();
       if (this.mapa && this.deps) this.mapa.setStyle(estiloMapa(oscuro, this.base, this.deps));
@@ -78,7 +88,7 @@ export class Mapa {
     const mapa = new gl.Map({
       container: this.lienzo().nativeElement,
       style: estiloMapa(this.tema.oscuro(), base, deps),
-      bounds: this.encuadre() ?? PERU,
+      bounds: this.objetivo(),
       fitBoundsOptions: { padding: 20 },
       maxBounds: LIMITES,
       attributionControl: { compact: true },
@@ -123,8 +133,39 @@ export class Mapa {
 
   acercar(): void { this.mapa?.zoomIn(); }
   alejar(): void { this.mapa?.zoomOut(); }
-  peru(): void { this.mapa?.fitBounds(PERU, { padding: 20 }); }
-  private encuadrar(): void { this.mapa?.fitBounds(this.encuadre() ?? PERU, { padding: 40, maxZoom: 11 }); }
+  peru(): void { this.tocado = true; this.mapa?.fitBounds(PERU, { padding: 20 }); }
+  private encuadrar(): void { this.mapa?.fitBounds(this.objetivo(), { padding: 40, maxZoom: 11 }); }
+
+  /** Encuadre pedido por la página; si no, el departamento de la persona; si no, el Perú. */
+  private foco(): Punto | null { return this.local() ? this.ubicacion.foco() : null; }
+
+  private objetivo(): [number, number, number, number] {
+    const f = this.foco();
+    return this.encuadre() ?? (f ? this.cajaDepartamento(f) : null) ?? PERU;
+  }
+
+  private seguirFoco(f: Punto | null, pedido: number): void {
+    const cambio = !!f && ((!!this.focoPrevio && (f.lat !== this.focoPrevio.lat || f.lon !== this.focoPrevio.lon)) || pedido !== this.pedidoPrevio);
+    if (f) this.focoPrevio = f;
+    this.pedidoPrevio = pedido;
+    if (!this.mapa || !f || this.encuadre() || this.seleccion()) return;
+    if (this.tocado && !cambio) return;
+    this.mapa.fitBounds(this.objetivo(), { padding: 40, maxZoom: 11, duration: 900 });
+  }
+
+  /** Rectángulo del departamento que contiene el punto (fuera de todos, unos 150 km alrededor del punto). */
+  private cajaDepartamento(p: Punto): [number, number, number, number] | null {
+    if (!this.deps) return null;
+    for (const f of this.deps.features) {
+      const g = f.geometry;
+      const poligonos: Position[][][] = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+      if (!poligonos.some(anillos => dentro(anillos, p))) continue;
+      let o = 180, s = 90, e = -180, n = -90;
+      for (const anillos of poligonos) for (const [x, y] of anillos[0]) { o = Math.min(o, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y); }
+      return [o, s, e, n];
+    }
+    return [p.lon - 1.4, p.lat - 1.4, p.lon + 1.4, p.lat + 1.4];
+  }
 
   pantallaCompleta(): void {
     const el = this.host.nativeElement;
@@ -228,4 +269,16 @@ export class Mapa {
     this.mapa.setPaintProperty('dep-relleno', 'fill-color', color);
     this.mapa.setPaintProperty('dep-resalte', 'line-color', color);
   }
+}
+
+/** Punto en polígono (par-impar) con agujeros: el primer anillo es el borde, los demás son huecos. */
+function dentro(anillos: Position[][], p: Punto): boolean {
+  let adentro = false;
+  for (const anillo of anillos) {
+    for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i++) {
+      const [xi, yi] = anillo[i], [xj, yj] = anillo[j];
+      if ((yi > p.lat) !== (yj > p.lat) && p.lon < (xj - xi) * (p.lat - yi) / (yj - yi) + xi) adentro = !adentro;
+    }
+  }
+  return adentro;
 }

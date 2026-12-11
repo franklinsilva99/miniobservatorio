@@ -2,9 +2,11 @@
   <section class="tiempo" aria-label="Tiempo en la estación elegida">
     <div class="t-top">
       <span class="eyebrow-t">Tiempo en</span>
-      <div class="t-herr">
-        <button type="button" (click)="cercana()" title="Estación más cercana a mi ubicación" aria-label="Estación más cercana a mi ubicación"><i class="bx bx-current-location"></i></button>
-      </div>
+      @if (u.puedeUbicar) {
+        <div class="t-herr">
+          <button type="button" (click)="u.ubicar()" title="Estación más cercana a mi ubicación" aria-label="Estación más cercana a mi ubicación"><i class="bx bx-current-location"></i></button>
+        </div>
+      }
     </div>
     <label class="t-sel">
       <span class="sr-only">Estación</span>

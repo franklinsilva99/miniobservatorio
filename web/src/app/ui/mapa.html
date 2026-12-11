@@ -2,6 +2,9 @@
 <div class="zoom" role="group" aria-label="Controles del mapa">
   <button type="button" (click)="acercar()" aria-label="Acercar" title="Acercar"><i class="bx bx-plus"></i></button>
   <button type="button" (click)="alejar()" aria-label="Alejar" title="Alejar"><i class="bx bx-minus"></i></button>
+  @if (ubicable() && ubicacion.puedeUbicar) {
+    <button type="button" (click)="ubicacion.ubicar()" aria-label="Ir a mi ubicación" title="Ir a mi ubicación"><i class="bx bx-current-location"></i></button>
+  }
   <button type="button" (click)="peru()" aria-label="Encuadrar el Perú" title="Encuadrar el Perú"><i class="bx bx-world"></i></button>
   <button type="button" (click)="pantallaCompleta()" aria-label="Pantalla completa" title="Pantalla completa"><i class="bx bx-fullscreen"></i></button>
 </div>
