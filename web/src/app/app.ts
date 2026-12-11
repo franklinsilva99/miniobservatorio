@@ -7,6 +7,7 @@ import { CONFIG } from './core/config';
 import { HidroService } from './core/hidro.service';
 import { DOMINIOS } from './core/productos';
 import { TemaService } from './core/tema.service';
+import { hm } from './ui/util';
 
 /** Hora con segundos y fecha corta en hora de Lima, como el reloj del observatorio. */
 const HORA = new Intl.DateTimeFormat('es-PE', { timeZone: 'America/Lima', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
@@ -24,6 +25,7 @@ export class App {
   protected readonly reloj = signal<{ h: string; f: string } | null>(null);
   protected readonly menu = signal(false);
   protected readonly anio = new Date().getFullYear();
+  protected readonly hm = hm;
   private readonly router = inject(Router);
   protected readonly url = toSignal(this.router.events.pipe(
     filter(e => e instanceof NavigationEnd), map(e => (e as NavigationEnd).urlAfterRedirects)), { initialValue: '' });

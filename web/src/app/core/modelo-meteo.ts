@@ -108,3 +108,26 @@ export interface DepartamentoMeteo {
 
 /** Imagen local del ícono oficial (001 → img/meteo-iconos/icon001.png). */
 export const iconoMeteo = (codigo: string | null | undefined) => codigo ? `img/meteo-iconos/icon${codigo.padStart(3, '0')}.png` : null;
+
+/** Última observación de una estación automática (GET /observations/latest): dato crudo de SIREDA, sin validar. */
+export interface ObservacionMeteo {
+  stationCode: string;
+  stationName: string;
+  lat: number;
+  lon: number;
+  altitude: number | null;
+  /** ISO 8601 con -05:00 */
+  observedAt: string;
+  temperature: number | null;
+  maxTemperatureToday: number | null;
+  minTemperatureToday: number | null;
+  /** % */
+  humidity: number | null;
+  /** mm/h */
+  precipitation: number | null;
+  /** km/h */
+  windSpeed: number | null;
+  /** grados */
+  windDirection: number | null;
+  windDirectionName: string | null;
+}

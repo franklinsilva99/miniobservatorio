@@ -7,9 +7,10 @@ import { marcadorAviso, marcadorEstacion, marcadorMeteo, marcadorPronostico, sin
 import { AvisoMeteoDetalle, PoligonosAviso, iconoMeteo } from '../../core/modelo-meteo';
 import { degradadoTemp, grados } from '../../ui/temperatura';
 import { gauge } from '../../ui/graficos';
-import { EtiquetaNivel, EtiquetaTendencia } from '../../ui/etiquetas';
+import { EtiquetaNivel } from '../../ui/etiquetas';
 import { HtmlPipe } from '../../ui/html.pipe';
 import { FichaZona } from '../../ui/ficha-zona';
+import { TiempoEn } from './tiempo-en';
 import { Mapa } from '../../ui/mapa';
 import { NIVELES, corta, estilo, fmt, hm, leerFecha, momento, relativo, titulo } from '../../ui/util';
 
@@ -18,7 +19,7 @@ type Capa = 'estaciones' | 'avisos' | 'pronostico' | 'tiempo' | 'avisosMeteo';
 /** Inicio con la composición del observatorio, llenado con los productos de hidrología y meteorología que se publican. */
 @Component({
   selector: 'pc-inicio',
-  imports: [Mapa, RouterLink, EtiquetaNivel, EtiquetaTendencia, HtmlPipe, FichaZona],
+  imports: [Mapa, RouterLink, EtiquetaNivel, HtmlPipe, FichaZona, TiempoEn],
   templateUrl: './inicio.html',
   styleUrl: './inicio.scss',
 })
@@ -62,17 +63,11 @@ export class Inicio {
   protected readonly hoyMeteo = computed(() => this.zonas()[0]?.pronostico[0]?.d_fec_diapron ?? null);
 
   protected readonly aviso = computed(() => this.H.avisos()[0] ?? null);
-  protected readonly detalle = toSignal(toObservable(this.aviso).pipe(
-    switchMap(a => a ? this.H.datos.detalleAviso(a.id).pipe(catchError(() => of(null))) : of(null))), { initialValue: null });
-  protected readonly gauge = computed(() => gauge(this.aviso()?.level.code ?? 2));
   protected readonly fechasAviso = computed(() => {
     const a = this.aviso();
     const i = leerFecha(a?.startDate), fin = leerFecha(a?.endDate);
     return i && fin ? `${i.toLocaleDateString('es-PE', { day: 'numeric', month: 'short' })} → ${fin.toLocaleDateString('es-PE', { day: 'numeric', month: 'short' })}` : '';
   });
-
-  protected readonly mayoresCaudales = computed(() => this.H.estaciones().filter(e => e.reading?.flow != null)
-    .sort((a, b) => b.reading!.flow! - a.reading!.flow!).slice(0, 5));
 
   protected readonly marcadores = computed(() => {
     const c = this.capas();

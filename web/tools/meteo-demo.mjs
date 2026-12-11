@@ -109,3 +109,24 @@ export function poligonos(idAviso, mapa) {
     return f && { type: 'Feature', properties: { nivel: `Nivel ${n}`, nro_aviso: a.number, nro_mapa: mapa }, geometry: f.geometry };
   }).filter(Boolean) };
 }
+
+/* ---------- observaciones en tiempo real: una estación de PRUEBA por zona, con la hora en punto actual ---------- */
+const RUMBOS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSO', 'SO', 'OSO', 'O', 'ONO', 'NO', 'NNO'];
+export function observaciones() {
+  const ahora = new Date(Date.now() - 5 * 3600e3);
+  const hora = ahora.getUTCHours(), dia = ahora.toISOString().slice(0, 10);
+  const momento = `${dia}T${String(hora).padStart(2, '0')}:00:00-05:00`;
+  // Ciclo del día: mínima al amanecer (6 h), máxima a las 14 h.
+  const fase = x => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, (x - 6) / 8)))) / 2;
+  return sobre(ZONAS.map(([nombre, , lat, lon, region], i) => {
+    const c = CLIMA[region], t = h => +(c.min + (c.max - c.min) * fase(h) + ((i % 3) - 1) * .4).toFixed(1);
+    const dir = (i * 47) % 360, sinDato = i % 11 === 7;
+    return {
+      stationCode: 'PRUEBA' + String(i + 1).padStart(2, '0'), stationName: 'Estación de prueba ' + nombre.toLowerCase().replace(/(^|[\s/])\S/g, s => s.toUpperCase()),
+      lat: +(lat + .03).toFixed(5), lon: +(lon - .02).toFixed(5), altitude: 100 + i * 97, observedAt: momento,
+      temperature: sinDato ? null : t(hora), maxTemperatureToday: t(Math.min(hora, 14)), minTemperatureToday: t(6),
+      humidity: sinDato ? null : 55 + (i * 7) % 40, precipitation: region === 'selva' || region === 'sierra' ? +((i % 4) * .6).toFixed(1) : 0,
+      windSpeed: +(3 + (i * 5) % 22).toFixed(1), windDirection: dir, windDirectionName: RUMBOS[Math.round(dir / 22.5) % 16],
+    };
+  }));
+}

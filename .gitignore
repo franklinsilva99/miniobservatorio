@@ -27,3 +27,6 @@ web/.angular/
 
 # Mapa base, contexto y relieve (≈250 MB): se generan con web/tools/mapa-base.md, no se suben.
 web/public/mapa/*.pmtiles
+
+# Ejemplo real de observaciones (datos de estaciones): solo local
+web/tools/meteo-ejemplos/observations-latest.json

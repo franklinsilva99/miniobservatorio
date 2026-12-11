@@ -1,0 +1,40 @@
+@if (obs(); as o) {
+  <section class="tiempo" aria-label="Tiempo en la estación elegida">
+    <div class="t-top">
+      <span class="eyebrow-t">Tiempo en</span>
+      <div class="t-herr">
+        <button type="button" (click)="cercana()" title="Estación más cercana a mi ubicación" aria-label="Estación más cercana a mi ubicación"><i class="bx bx-current-location"></i></button>
+      </div>
+    </div>
+    <label class="t-sel">
+      <span class="sr-only">Estación</span>
+      <select [value]="o.stationCode" (change)="elegir($any($event.target).value)" aria-label="Estación">
+        @for (e of estaciones(); track e.stationCode) { <option [value]="e.stationCode" [selected]="e.stationCode === o.stationCode">{{ e.stationName }}</option> }
+      </select>
+      <i class="bx bx-chevron-down" aria-hidden="true"></i>
+    </label>
+    @if (momento(); as m) {
+      <span class="t-ahora" [class.viejo]="!m.reciente">● {{ m.reciente ? 'Ahora' : 'Último dato' }} · {{ m.reciente ? '' : m.dia + ' ' }}{{ m.hora }}</span>
+    }
+    <div class="t-cifra">{{ o.temperature == null ? '—' : (o.temperature | number: '1.0-0') }}<sup>°C</sup></div>
+    <div class="t-sub">Máx {{ num(o.maxTemperatureToday) }}° · Mín {{ num(o.minTemperatureToday) }}°</div>
+    <div class="t-cajas">
+      <div class="t-caja"><span><i class="bx bx-cloud-rain"></i>Precipitación</span><b>{{ num(o.precipitation) }}<small>mm/h</small></b></div>
+      <div class="t-caja"><span><i class="bx bx-droplet"></i>Humedad</span><b>{{ num(o.humidity, 0) }}<small>%</small></b></div>
+      <div class="t-caja"><span><i class="bx bx-wind"></i>Velocidad del viento</span><b>{{ num(o.windSpeed) }}<small>km/h</small></b></div>
+      <div class="t-caja"><span><i class="bx bx-compass"></i>Dirección del viento</span>
+        <b>{{ o.windDirectionName ?? '—' }}
+          @if (o.windDirection != null) {
+            <i class="bx bx-up-arrow-alt flecha" [style.transform]="'rotate(' + (o.windDirection + 180) + 'deg)'" aria-hidden="true"></i>
+            <small>{{ RUMBO[o.windDirectionName ?? ''] }} · {{ o.windDirection | number: '1.0-0' }}°</small>
+          }
+        </b></div>
+    </div>
+    <button type="button" class="t-acerca" [attr.aria-expanded]="acerca()" (click)="acerca.set(!acerca())">
+      <i class="bx bx-info-circle"></i>Sobre este dato<i class="bx" [class.bx-chevron-down]="!acerca()" [class.bx-chevron-up]="acerca()"></i></button>
+    @if (acerca()) {
+      <p class="t-nota">Lectura de la estación automática {{ o.stationName }} ({{ o.altitude ?? '—' }} m s. n. m.). Es dato <b>crudo</b>:
+        se publica sin validación; los valores fuera de rango se omiten. La flecha indica hacia dónde sopla el viento.</p>
+    }
+  </section>
+}

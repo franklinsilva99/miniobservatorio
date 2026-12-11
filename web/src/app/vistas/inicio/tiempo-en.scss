@@ -1,0 +1,31 @@
+/* «Tiempo en…» del observatorio: degradado verde → azul, cifra grande y cajas translúcidas. */
+:host { display: block; }
+.tiempo { background: linear-gradient(160deg, #3fae49 0%, #14a39a 45%, #0b6fbf 100%); color: #fff; border-radius: 6px; padding: 16px;
+  display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.t-top { display: flex; justify-content: space-between; align-items: center; }
+.eyebrow-t { font: 800 12px/1 var(--font); letter-spacing: .08em; text-transform: uppercase; opacity: .92; }
+.t-herr button { width: 30px; height: 28px; display: grid; place-items: center; border: 1px solid rgb(255 255 255 / .35); border-radius: 4px;
+  background: rgb(255 255 255 / .15); color: #fff; cursor: pointer; font-size: 1.05rem; }
+.t-herr button:hover { background: rgb(255 255 255 / .28); }
+.t-sel { position: relative; display: block; }
+.t-sel select { appearance: none; width: 100%; border: 0; background: transparent; color: #fff; cursor: pointer; padding: 0 24px 0 0;
+  font: 800 24px/1.15 var(--font); text-transform: uppercase; letter-spacing: -.01em; text-overflow: ellipsis; }
+.t-sel select:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.t-sel option { color: #111827; text-transform: none; font-size: 14px; font-weight: 500; }
+.t-sel .bx { position: absolute; right: 0; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: 1.3rem; }
+.t-ahora { align-self: flex-start; font: 700 12px/1 var(--font); background: rgb(255 255 255 / .22); padding: 5px 9px; border-radius: 4px; }
+.t-ahora.viejo { background: rgb(0 0 0 / .25); }
+.t-cifra { font: 800 60px/1 var(--font); letter-spacing: -.03em; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.t-cifra sup { font-size: 26px; font-weight: 700; margin-left: 4px; vertical-align: top; }
+.t-sub { font-size: 12.5px; font-weight: 700; opacity: .95; }
+.t-cajas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.t-caja { background: rgb(255 255 255 / .14); border: 1px solid rgb(255 255 255 / .3); border-radius: 4px; padding: 8px 10px; display: grid; gap: 3px; min-width: 0; }
+.t-caja span { font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 5px; }
+.t-caja b { font: 800 20px/1.1 var(--font); font-variant-numeric: tabular-nums; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; }
+.t-caja small { font-size: 11.5px; font-weight: 600; opacity: .92; }
+.flecha { font-size: 1.1rem; align-self: center; }
+.t-acerca { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; color: #fff; cursor: pointer; padding: 2px 0;
+  font: 800 12px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; }
+.t-nota { margin: 0; font-size: 12px; line-height: 1.5; background: rgb(0 0 0 / .15); border-radius: 4px; padding: 8px 10px; }
+
+@media (prefers-reduced-motion: no-preference) { .flecha { transition: transform .3s; } }

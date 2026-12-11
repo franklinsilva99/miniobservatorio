@@ -38,7 +38,17 @@
     @if (H.avisos().length; as n) {
       <a class="hdr__link hdr__link--alerta" routerLink="/hidrologia/avisos" (click)="menu.set(false)"><i class="bx bxs-error"></i>{{ n }} aviso{{ n === 1 ? '' : 's' }} hidrológico{{ n === 1 ? '' : 's' }} vigente{{ n === 1 ? '' : 's' }}</a>
     }
-    <span class="hdr__modo" title="El portal opera como canal alterno de difusión"><i class="bx bx-broadcast"></i>Modo contingencia</span>
+    <div class="nav-item estado-srv">
+      <button type="button" class="hdr__modo" [class.mal]="H.datos.sinConexion()" aria-haspopup="true" title="Estado del servicio">
+        <i class="bx" [class.bx-broadcast]="!H.datos.sinConexion()" [class.bx-wifi-off]="H.datos.sinConexion()"></i>Modo contingencia</button>
+      <div class="menu menu--der" role="status">
+        <p class="srv-t">{{ H.datos.sinConexion() ? 'Sin conexión con el servicio: se muestra la última copia' : 'Canal alterno de difusión activo' }}</p>
+        @for (p of H.disponibles(); track p.clave) {
+          <div class="srv-f"><span>{{ p.nombre }}</span><b>{{ H.recurso(p).recibido() ? 'Actualizado ' + hm(H.recurso(p).recibido()!) : '—' }}</b></div>
+        }
+        @if (H.datos.verificado(); as v) { <div class="srv-f"><span>Última verificación</span><b>{{ hm(v) }}</b></div> }
+      </div>
+    </div>
     <div class="hdr__theme--menu"><ng-container *ngTemplateOutlet="temas" /></div>
   </nav>
 </header>

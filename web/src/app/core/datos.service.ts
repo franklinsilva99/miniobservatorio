@@ -5,7 +5,7 @@ import { CONFIG } from './config';
 import {
   AvisoDetalle, AvisoPublico, Escala, EstacionPublica, HidrogramaPublico, PronosticoPublico, Respuesta, SeriePronostico, Variable,
 } from './modelo';
-import { AvisoMeteo, AvisoMeteoDetalle, DepartamentoMeteo, PoligonosAviso, PronosticoMeteo } from './modelo-meteo';
+import { AvisoMeteo, AvisoMeteoDetalle, DepartamentoMeteo, PoligonosAviso, PronosticoMeteo, ObservacionMeteo } from './modelo-meteo';
 
 /** API pública de meteorología, bajo /api del mismo dominio (nginx la envía al sistema de pronóstico). */
 const METEO = '/v1/public';
@@ -61,7 +61,9 @@ export class DatosService {
   readonly avisosMeteo = new Recurso<AvisoMeteo[]>('pc-avisos-meteo', () => this.get(METEO + '/risks/weather-warnings'));
   /** Pronóstico meteorológico por localidad (última ronda publicada de cada sector). */
   readonly pronosticosMeteo = new Recurso<PronosticoMeteo[]>('pc-pronosticos-meteo', () => this.get(METEO + '/forecasts'));
-  private readonly recursos = [this.avisos, this.estaciones, this.pronosticos, this.avisosMeteo, this.pronosticosMeteo];
+  /** Última observación de las estaciones automáticas (tiempo real, dato crudo). */
+  readonly observacionesMeteo = new Recurso<ObservacionMeteo[]>('pc-observaciones-meteo', () => this.get(METEO + '/observations/latest'));
+  private readonly recursos = [this.avisos, this.estaciones, this.pronosticos, this.avisosMeteo, this.pronosticosMeteo, this.observacionesMeteo];
   readonly verificado = signal<Date | null>(null);
   readonly actualizando = signal(false);
   /** Aviso general: hidrología es el producto base; meteorología solo se oculta si su servicio no responde. */

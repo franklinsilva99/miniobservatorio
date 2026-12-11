@@ -1,30 +1,14 @@
-.inicio { display: grid; gap: 16px; padding-top: 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); align-items: stretch; }
+/* Como el observatorio: todo a la altura de la ventana, sin fila inferior; las columnas no dejan huecos. */
+.inicio { --alto: clamp(600px, calc(100dvh - 232px), 940px); display: grid; gap: 16px; padding-top: 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: var(--alto); }
 
-/* tarjeta destacada */
-.hero { background: var(--hero); color: #fff; border-radius: 6px; padding: 18px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.eyebrow-h { font: 800 12px/1 var(--font); letter-spacing: .08em; text-transform: uppercase; opacity: .9; }
-.hero h2 { margin: 0; font: 800 26px/1.1 var(--font); text-transform: uppercase; letter-spacing: -.01em; }
-.ahora { align-self: flex-start; font: 700 12px/1 var(--font); background: rgba(255, 255, 255, .2); padding: 5px 9px; border-radius: 4px; }
-.cifra { font: 800 52px/1 var(--font); letter-spacing: -.03em; font-variant-numeric: tabular-nums; margin-top: 4px; }
-.cifra sup { font-size: 22px; font-weight: 700; margin-left: 4px; vertical-align: top; }
-.sub { font-size: 12.5px; font-weight: 600; opacity: .95; }
-.cargando { display: flex; align-items: center; gap: 8px; }
-.cajas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.caja-h { background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .28); border-radius: 4px; padding: 8px 10px; display: grid; gap: 2px; }
-.caja-h:hover { background: rgba(255, 255, 255, .22); }
-.caja-h span { font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 5px; }
-.caja-h b { font: 800 22px/1.1 var(--font); font-variant-numeric: tabular-nums; }
-.sector { border: 1px solid rgba(255, 255, 255, .28); border-radius: 4px; background: rgba(255, 255, 255, .1); display: grid; }
-.sector > div { padding: 9px 10px; display: grid; gap: 1px; }
-.sector > div + div { border-top: 1px solid rgba(255, 255, 255, .25); }
-.sector span { font: 800 11.5px/1.2 var(--font); letter-spacing: .07em; text-transform: uppercase; opacity: .9; }
-.sector b { font: 800 18px/1.2 var(--font); }
-.sector small { font-size: 12px; opacity: .9; }
-.ver { margin-top: auto; font: 800 12px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 4px; }
-.ver:hover { text-decoration: underline; }
+/* columna izquierda: «Tiempo en…» arriba y estaciones sobre umbral ocupando el resto (lista desplazable) */
+.izq { display: flex; flex-direction: column; gap: 16px; min-width: 0; min-height: 0; }
+.umbral { flex: 1 1 0; min-height: 180px; display: flex; flex-direction: column; }
+.lista-umbral { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
 
 /* mapa: la leyenda va abajo a la izquierda, sobre el océano, para no tapar el sur del Perú */
-.mapa-ini { position: relative; min-height: 640px; overflow: hidden; }
+.mapa-ini { position: relative; min-height: 0; overflow: hidden; }
 .mapa-ini pc-mapa { position: absolute; inset: 0; }
 .capas { position: absolute; top: 12px; left: 12px; display: flex; gap: 2px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
 .capas button { display: inline-flex; align-items: center; gap: 5px; border: 1px solid transparent; background: transparent; border-radius: 4px; padding: 6px 9px; cursor: pointer; color: var(--ink-muted); font: 700 12.5px/1 var(--font); }
@@ -38,7 +22,12 @@
 .leyenda-ini hr { border: 0; border-top: 1px solid var(--line); margin: 3px 0; }
 
 /* columna derecha */
-.der { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.der { display: flex; flex-direction: column; gap: 16px; min-width: 0; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.der > * { flex: 0 0 auto; }
+.aviso-h { border-left: 4px solid var(--tinte); }
+.aviso-h .card-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.aviso-h .card-b { display: grid; gap: 8px; }
+.aviso-t { font: 800 13.5px/1.3 var(--font); text-transform: uppercase; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .aviso { background: color-mix(in srgb, var(--tinte) 13%, var(--surface)); border-color: color-mix(in srgb, var(--tinte) 30%, var(--line)); padding: 14px 16px; display: grid; gap: 9px; }
 .aviso-top { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; column-gap: 8px; align-items: start; }
 .aviso-meta { display: flex; gap: 8px; align-items: center; font-size: 12.5px; }
@@ -60,21 +49,17 @@
 .fila > span:first-child { display: grid; min-width: 0; }
 .fila b { font-size: 13px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fila small { font-size: 11.5px; color: var(--ink-muted); }
-.valor { font-weight: 700; color: var(--ink); white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; }
-
-/* fila inferior */
-.abajo { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.estado { display: inline-flex; align-items: center; gap: 6px; justify-self: start; font: 800 12px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); padding: 7px 10px; border-radius: 4px; }
-.estado.mal { color: #d97706; background: color-mix(in srgb, #d97706 12%, transparent); }
-
 @media (max-width: 1200px) {
-  .inicio { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
-  .der { grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-  .abajo { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .inicio { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); grid-template-rows: var(--alto) auto; }
+  .der { overflow: visible; display: grid; grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
 }
 @media (max-width: 760px) {
-  .inicio { grid-template-columns: minmax(0, 1fr); }
-  .mapa-ini { min-height: 480px; }
+  .inicio { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .izq { display: contents; }
+  .umbral { order: 3; min-height: 0; }
+  .lista-umbral { max-height: 320px; }
+  .mapa-ini { order: 2; min-height: 480px; }
+  .der { order: 1; }
   .capas span { display: none; }
 }
 
