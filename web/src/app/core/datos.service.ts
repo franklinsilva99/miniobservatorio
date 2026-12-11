@@ -5,6 +5,12 @@ import { CONFIG } from './config';
 import {
   AvisoDetalle, AvisoPublico, Escala, EstacionPublica, HidrogramaPublico, PronosticoPublico, Respuesta, SeriePronostico, Variable,
 } from './modelo';
+import { AvisoMeteo, AvisoMeteoDetalle, DepartamentoMeteo, PoligonosAviso, PronosticoMeteo } from './modelo-meteo';
+
+/** API pública de meteorología, bajo /api del mismo dominio (nginx la envía al sistema de pronóstico). */
+const METEO = '/v1/public';
+/** «Nivel 3» o 3 → 3. */
+const nivelPoligono = (v: unknown) => Number(String(v ?? '').match(/\d/)?.[0] ?? 0);
 
 /** cargando: primera consulta; al-dia: última consulta correcta; copia: se muestra la última copia guardada. */
 export type Salud = 'cargando' | 'al-dia' | 'copia' | 'no-disponible';
@@ -51,10 +57,15 @@ export class DatosService {
   readonly avisos = new Recurso<AvisoPublico[]>('pc-avisos-hidro', () => this.get('/hydrology/warnings'));
   readonly estaciones = new Recurso<EstacionPublica[]>('pc-estaciones-hidro', () => this.get('/hydrology/monitoring/stations'));
   readonly pronosticos = new Recurso<PronosticoPublico[]>('pc-pronosticos-hidro', () => this.get('/hydrology/forecasts'));
-  private readonly recursos = [this.avisos, this.estaciones, this.pronosticos];
+  /** Avisos meteorológicos recientes (sistema de pronóstico de contingencia). */
+  readonly avisosMeteo = new Recurso<AvisoMeteo[]>('pc-avisos-meteo', () => this.get(METEO + '/risks/weather-warnings'));
+  /** Pronóstico meteorológico por localidad (última ronda publicada de cada sector). */
+  readonly pronosticosMeteo = new Recurso<PronosticoMeteo[]>('pc-pronosticos-meteo', () => this.get(METEO + '/forecasts'));
+  private readonly recursos = [this.avisos, this.estaciones, this.pronosticos, this.avisosMeteo, this.pronosticosMeteo];
   readonly verificado = signal<Date | null>(null);
   readonly actualizando = signal(false);
-  readonly sinConexion = computed(() => this.recursos.every(r => r.salud() === 'copia' || r.salud() === 'no-disponible'));
+  /** Aviso general: hidrología es el producto base; meteorología solo se oculta si su servicio no responde. */
+  readonly sinConexion = computed(() => [this.avisos, this.estaciones, this.pronosticos].every(r => r.salud() === 'copia' || r.salud() === 'no-disponible'));
 
   /** Solo en el navegador: copia local, primera consulta y ciclo periódico mientras la pestaña está visible. */
   iniciar(): void {
@@ -97,11 +108,30 @@ export class DatosService {
     return this.recordar(`/hydrology/forecasts/${encodeURIComponent(codigo)}`);
   }
 
+  departamentosMeteo(): Observable<DepartamentoMeteo[]> {
+    return this.recordar(METEO + '/forecasts/departments');
+  }
+
+  historialMeteo(anio: number): Observable<AvisoMeteo[]> {
+    return this.recordar(`${METEO}/risks/weather-warnings/history?year=${anio}`);
+  }
+
+  detalleAvisoMeteo(id: string): Observable<AvisoMeteoDetalle> {
+    return this.recordar(`${METEO}/risks/weather-warnings/${encodeURIComponent(id)}`);
+  }
+
+  /** Polígonos de un día del aviso (GeoJSON sin sobre, ruta del propio aviso); cada entidad lleva su nivel `n` (2 a 4). */
+  poligonosMeteo(ruta: string): Observable<PoligonosAviso> {
+    return this.recordar(ruta, this.http.get<PoligonosAviso>(ruta).pipe(timeout(CONFIG.timeoutMs), map(fc => ({
+      ...fc, features: fc.features.map(f => ({ ...f, properties: { ...f.properties, n: nivelPoligono(f.properties?.['nivel']) } })),
+    }))));
+  }
+
   /** Consultas bajo demanda: una sola petición por ruta hasta el siguiente refresco. */
-  private recordar<T>(ruta: string): Observable<T> {
+  private recordar<T>(ruta: string, fuente: Observable<T> = this.get<T>(ruta)): Observable<T> {
     let o = this.memoria.get(ruta) as Observable<T> | undefined;
     if (!o) {
-      o = this.get<T>(ruta).pipe(shareReplay({ bufferSize: 1, refCount: false }));
+      o = fuente.pipe(shareReplay({ bufferSize: 1, refCount: false }));
       this.memoria.set(ruta, o);
       o.subscribe({ error: () => this.memoria.delete(ruta) });
     }

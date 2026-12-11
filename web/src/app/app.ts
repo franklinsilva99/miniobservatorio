@@ -5,6 +5,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter, map } from 'rxjs';
 import { CONFIG } from './core/config';
 import { HidroService } from './core/hidro.service';
+import { DOMINIOS } from './core/productos';
 import { TemaService } from './core/tema.service';
 
 /** Hora con segundos y fecha corta en hora de Lima, como el reloj del observatorio. */
@@ -24,11 +25,13 @@ export class App {
   protected readonly menu = signal(false);
   protected readonly anio = new Date().getFullYear();
   private readonly router = inject(Router);
-  private readonly url = toSignal(this.router.events.pipe(
+  protected readonly url = toSignal(this.router.events.pipe(
     filter(e => e instanceof NavigationEnd), map(e => (e as NavigationEnd).urlAfterRedirects)), { initialValue: '' });
-  protected readonly enHidrologia = computed(() => this.url().startsWith('/hidrologia'));
-  /** En Avisos, Monitoreo y Pronóstico el mapa ocupa la pantalla, como en el observatorio: los accesos directos quedan en el inicio. */
-  protected readonly conAccesos = computed(() => !this.enHidrologia());
+  /** Un menú por dominio con los productos que ya publica su sistema; sin productos, el menú no aparece. */
+  protected readonly menus = computed(() => DOMINIOS.map(d => ({ ...d, productos: this.H.disponibles().filter(p => p.dominio === d.clave) }))
+    .filter(d => d.productos.length));
+  /** En las páginas de productos el mapa ocupa la pantalla, como en el observatorio: los accesos directos quedan en el inicio. */
+  protected readonly conAccesos = computed(() => !DOMINIOS.some(d => this.url().startsWith(d.prefijo)));
 
   constructor() {
     afterNextRender(() => {

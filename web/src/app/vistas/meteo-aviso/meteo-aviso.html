@@ -1,0 +1,85 @@
+<div class="pag">
+  <header class="card pag-h">
+    <a class="volver" routerLink="/meteorologia/avisos" aria-label="Volver a los avisos"><i class="bx bx-chevron-left"></i></a>
+    <div class="pag-titulo">
+      <span class="eyebrow">Avisos meteorológicos · {{ w()?.numberTitle ?? 'Aviso' }}</span>
+      <h1>{{ w()?.title ?? 'Aviso meteorológico' }}</h1>
+    </div>
+    @if (w(); as a) {
+      <div class="pag-herr">
+        <span class="dato">Emitido <b>{{ a.emissionDate }}</b></span>
+        <span class="estado-av" [class.fin]="a.status === 'Finalizado' || a.cancelled">{{ a.cancelled ? 'Aviso cancelado' : a.status }}</span>
+        <pc-nivel [nivel]="a.level" class="grande" />
+      </div>
+    }
+  </header>
+
+  @switch (carga().estado) {
+    @case ('cargando') { <p class="card vacio aviso-msg"><span class="spin"></span> Cargando el aviso…</p> }
+    @case ('error') { <p class="card vacio aviso-msg">No se encontró el aviso o el servicio no responde. <a routerLink="/meteorologia/avisos">Ver los avisos</a></p> }
+  }
+
+  @if (w(); as a) {
+    <nav class="dias" role="tablist" aria-label="Días del aviso">
+      @for (m of a.maps; track m.id) {
+        <button type="button" role="tab" [class.on]="dia()?.id === m.id" [attr.aria-selected]="dia()?.id === m.id" (click)="diaElegido.set(m.mapNumber)">
+          <i [style.background]="f.estilo(m.level).bg"></i>{{ m.title }}@if (m.cancelled) {<small>Cancelado</small>} @else if (m.finished) {<small>Finalizado</small>}
+        </button>
+      }
+    </nav>
+
+    <div class="av-cuerpo meteo">
+      <aside class="av-izq">
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" [class.on]="pestana() === 'detalle'" [attr.aria-selected]="pestana() === 'detalle'" (click)="pestana.set('detalle')">Detalle</button>
+          <button type="button" role="tab" [class.on]="pestana() === 'areas'" [attr.aria-selected]="pestana() === 'areas'" (click)="pestana.set('areas')">Áreas ({{ areas() }})</button>
+        </div>
+        <div class="av-izq-b">
+          @if (dia(); as m) {
+            @if (pestana() === 'detalle') {
+              <div class="chips"><pc-nivel [nivel]="m.level" /><span class="estado-av">{{ m.date }}</span></div>
+              <dl class="filas">
+                <div><dt>Horario</dt><dd>{{ m.startHour }} a {{ m.endHour }}</dd></div>
+                <div><dt>Inicio del evento</dt><dd>{{ a.startDate }}</dd></div>
+                <div><dt>Fin del evento</dt><dd>{{ a.endDate }}</dd></div>
+                <div><dt>Duración</dt><dd>{{ a.durationHours }} horas</dd></div>
+              </dl>
+              @if (m.description) { <div class="eyebrow">Descripción del día</div><p class="desc">{{ m.description }}</p> }
+              @if (leyenda(); as l) {
+                <div class="bloque" [style.--tinte]="l.colorBackground"><b>Peligro</b>{{ l.danger }}<b class="sub">Recomendaciones</b>{{ l.advice }}</div>
+              }
+              @if (a.description) { <div class="eyebrow">Descripción del aviso</div><p class="desc">{{ a.description }}</p> }
+              <div class="eyebrow">Descargas del día</div>
+              <div class="descargas">
+                <a class="btn" [href]="m.downloads.geojson" download><i class="bx bx-download"></i>GeoJSON</a>
+                <a class="btn" [href]="m.downloads.kml" download><i class="bx bx-download"></i>KML</a>
+                <a class="btn" [href]="m.downloads.shp" download><i class="bx bx-download"></i>SHP</a>
+              </div>
+            } @else {
+              <p class="vacio">Departamentos y provincias de posible afectación · {{ m.departments.length }} departamentos, {{ provincias() }} provincias.</p>
+              <div class="lista">
+                @for (dep of m.departments; track dep.id) {
+                  <button type="button" class="item" [class.on]="abierto() === dep.id" [attr.aria-expanded]="abierto() === dep.id" (click)="alternar(dep)">
+                    <i class="bx bx-map-alt casa"></i>
+                    <span class="txt"><b>{{ f.titulo(dep.name) }}</b><span>{{ dep.provinces.length }} provincia{{ dep.provinces.length === 1 ? '' : 's' }}</span></span>
+                    <i class="bx" [class.bx-chevron-down]="abierto() !== dep.id" [class.bx-chevron-up]="abierto() === dep.id"></i>
+                  </button>
+                  @if (abierto() === dep.id) {
+                    <ul class="provincias">@for (p of dep.provinces; track p.id) { <li>{{ f.titulo(p.name) }}</li> }</ul>
+                  }
+                } @empty { <p class="vacio">El día no registra departamentos afectados.</p> }
+              </div>
+            }
+          } @else { <p class="vacio">El aviso no tiene días publicados.</p> }
+        </div>
+      </aside>
+
+      <div class="av-mapa">
+        <pc-mapa [poligonos]="poligonos()" [departamentos]="relleno()" [encuadre]="dia()?.bbox ?? null" etiqueta="Mapa de las zonas del aviso" />
+        <div class="leyenda">
+          @for (l of d()?.legends ?? []; track l.code) { <span><i class="cuadro" [style.background]="l.colorBackground"></i>{{ l.name }}</span> }
+        </div>
+      </div>
+    </div>
+  }
+</div>

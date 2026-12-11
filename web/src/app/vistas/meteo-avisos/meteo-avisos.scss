@@ -1,0 +1,16 @@
+/* Lo propio de los avisos meteorológicos, como el observatorio; el resto viene de los avisos hidrológicos. */
+@use '../avisos/detalle-aviso';
+.mayus { text-transform: uppercase; }
+.item.apagado { opacity: .6; }
+.leyenda .cuadro { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; border: 1px solid rgb(0 0 0 / .2); border-radius: 2px; }
+.chip-niv b { margin-left: 4px; }
+.estado-m { justify-self: start; margin: 2px 0; padding: 3px 7px; border-radius: 3px; background: #374151; color: #ffffff; font: 700 11.5px/1.2 var(--font); }
+.estado-m.vig { background: #dc2626; }
+.estado-m.fin { background: var(--surface-2); color: var(--ink-muted); }
+.estado-m.grande { padding: 7px 10px; font-size: 12.5px; }
+.chips { display: flex; gap: 6px; align-items: center; }
+.sub-t { margin: 2px 0 0; font: 700 13px/1.2 var(--font); color: var(--ink); }
+.en-mapa { border-left: 5px solid var(--lv-bg); }
+.en-mapa h3 { text-transform: none; letter-spacing: 0; font-size: 15px; }
+.deps { display: flex; flex-wrap: wrap; gap: 5px; }
+.deps span { padding: 4px 9px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface-2); font-size: 12px; color: var(--ink); }

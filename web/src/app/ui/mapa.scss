@@ -27,3 +27,15 @@
   .mk-centro.sel { width: 22px; height: 22px; font-size: 13px; }
   .mk-centro .mk-valor { color: #ffffff; background: #1f2937; padding: 1px 5px; border-radius: 3px; text-shadow: none; text-transform: uppercase; font-size: 10px; letter-spacing: .03em; }
 }
+:host ::ng-deep {
+  .mk-meteo { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #1f2937; background: #ffffff; overflow: visible; }
+  .mk-meteo.sel { border-color: var(--nav-ink); box-shadow: 0 0 0 3px rgb(0 73 185 / .35); }
+  .mk-meteo.apagado .mk-fichas { display: none; }
+  .mk-icono { position: absolute; width: 30px; height: 30px; right: calc(100% - 6px); bottom: calc(100% - 4px); pointer-events: none; }
+  .mk-meteo-nombre { position: absolute; left: calc(100% + 2px); bottom: calc(100% - 4px); white-space: nowrap; pointer-events: none;
+    font: 800 11.5px/1 var(--font); color: #111827; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 3px #fff; }
+  .mk-meteo.sel .mk-meteo-nombre { color: var(--nav-ink); }
+  .mk-fichas { position: absolute; top: calc(100% + 3px); left: 50%; transform: translateX(-50%); display: flex; pointer-events: none;
+    border: 1px solid rgb(0 0 0 / .25); border-radius: 3px; overflow: hidden; box-shadow: 0 1px 2px rgb(0 0 0 / .2); }
+  .mk-fichas b { padding: 2px 5px; font: 800 11px/1.1 var(--font); white-space: nowrap; }
+}

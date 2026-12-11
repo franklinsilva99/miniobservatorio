@@ -1,0 +1,116 @@
+<div class="pag">
+  <header class="card pag-h">
+    <a class="volver" routerLink="/" aria-label="Volver al inicio"><i class="bx bx-chevron-left"></i></a>
+    <div class="pag-titulo"><span class="eyebrow">Pronóstico oficial</span><h1>Pronóstico meteorológico a nivel nacional</h1></div>
+    <div class="pag-herr">
+      <span class="dato"><i class="ext" style="--c:#22c55e"></i>Mín. <b>{{ extremos().min ?? '—' }} °C</b></span>
+      <span class="dato"><i class="ext" style="--c:#f59e0b"></i>Máx. <b>{{ extremos().max ?? '—' }} °C</b></span>
+      <span class="dato"><b>{{ lista().length }}</b> zonas</span>
+    </div>
+  </header>
+
+  <div class="pag-cuerpo" [class.ver-mapa]="pestana() === 'mapa'">
+    <aside class="lateral">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" [class.on]="pestana() === 'resumen'" (click)="pestana.set('resumen')">Resumen</button>
+        <button type="button" role="tab" [class.on]="pestana() === 'zonas'" (click)="pestana.set('zonas')">Zonas</button>
+        <button type="button" role="tab" class="solo-movil" [class.on]="pestana() === 'mapa'" (click)="pestana.set('mapa')">Mapa</button>
+      </div>
+      <div class="lateral-b">
+        @if (pestana() !== 'zonas') {
+          <div class="eyebrow">Día del pronóstico</div>
+          <div class="selector-dias" role="group" aria-label="Día del pronóstico">
+            @for (d of dias(); track d) {
+              <button type="button" [class.on]="d === dia()" [attr.aria-pressed]="d === dia()" (click)="elegirDia(d)">{{ f.diaCorto(d) }}</button>
+            }
+          </div>
+          <label class="eyebrow" for="dep-pron">Departamento</label>
+          <select id="dep-pron" class="buscar" [value]="departamento()" (change)="departamento.set($any($event.target).value)">
+            <option value="">Todo el Perú</option>
+            @for (d of departamentos(); track d.cod_dep) { <option [value]="d.cod_dep" [selected]="d.cod_dep === departamento()">{{ f.titulo(d.nom_dep) }}</option> }
+          </select>
+
+          @if (evolucion(); as g) {
+            <div class="eyebrow">Evolución nacional (°C promedio)</div>
+            <div class="leyenda-graf"><span class="l-max">Máx. promedio</span><span class="l-min">Mín. promedio</span></div>
+            <svg class="graf" [attr.viewBox]="'0 0 ' + g.W + ' ' + g.H" role="img" aria-label="Temperatura máxima y mínima promedio por día">
+              @for (e of g.ejes; track e.t) {
+                <line [attr.x1]="g.izq" [attr.x2]="g.W - g.der" [attr.y1]="e.y" [attr.y2]="e.y" class="eje" />
+                <text [attr.x]="g.izq - 5" [attr.y]="e.y + 3" text-anchor="end">{{ e.t }}</text>
+              }
+              <path [attr.d]="g.linea(g.max)" class="s-max" /><path [attr.d]="g.linea(g.min)" class="s-min" />
+              @for (p of g.max; track $index) { <circle [attr.cx]="p.x" [attr.cy]="p.y" r="3.5" class="s-max"><title>{{ p.v.toFixed(1) }} °C</title></circle> }
+              @for (p of g.min; track $index) { <circle [attr.cx]="p.x" [attr.cy]="p.y" r="3.5" class="s-min"><title>{{ p.v.toFixed(1) }} °C</title></circle> }
+              @for (e of g.etiquetas; track $index) { <text [attr.x]="e.x" [attr.y]="g.H - 3" text-anchor="middle">{{ e.t }}</text> }
+            </svg>
+          }
+
+          <div class="eyebrow">Zonas por máxima del día (°C)</div>
+          <div class="histo" role="img" aria-label="Número de zonas por rango de temperatura máxima">
+            @for (b of histograma(); track b.t) {
+              <div class="barra-h" [title]="b.c + ' zonas'"><span class="cuenta">{{ b.c || '' }}</span><i [style.height.%]="b.h" [style.background]="b.color"></i><small>{{ b.t }}</small></div>
+            }
+          </div>
+        } @else {
+          <select class="buscar" aria-label="Departamento" [value]="departamento()" (change)="departamento.set($any($event.target).value)">
+            <option value="">Todo el Perú</option>
+            @for (d of departamentos(); track d.cod_dep) { <option [value]="d.cod_dep" [selected]="d.cod_dep === departamento()">{{ f.titulo(d.nom_dep) }}</option> }
+          </select>
+          <input type="search" class="buscar" placeholder="Buscar zona…" aria-label="Buscar zona"
+                 [value]="busqueda()" (input)="busqueda.set($any($event.target).value)">
+          <div class="lista">
+            @for (x of lista(); track x.p.c_cod_zona) {
+              <button type="button" class="item" [class.on]="sel()?.c_cod_zona === x.p.c_cod_zona" (click)="elegir(x.p.c_cod_zona)">
+                @if (f.iconoMeteo(x.d?.v_cod_icono); as src) { <img class="icono-t" [src]="src" alt="" width="36" height="36"> } @else { <span class="icono-t"></span> }
+                <span class="txt"><b>{{ f.titulo(x.p.v_nom_zona) }}</b><span>{{ nombreDep(x.p.v_cod_dep) }}</span></span>
+                @if (x.d) {
+                  <span class="fichas"><b [style.background]="f.colorTemp(f.grados(x.d.n_tem_min))" [style.color]="f.tintaTemp(f.grados(x.d.n_tem_min))">{{ x.d.n_tem_min }}°</b><b [style.background]="f.colorTemp(f.grados(x.d.n_tem_max))" [style.color]="f.tintaTemp(f.grados(x.d.n_tem_max))">{{ x.d.n_tem_max }}°</b></span>
+                } @else { <span class="val">—</span> }
+              </button>
+            } @empty { <p class="vacio">{{ todas().length ? 'Ninguna zona coincide con la búsqueda.' : 'No hay pronósticos publicados.' }}</p> }
+          </div>
+        }
+      </div>
+    </aside>
+
+    <div class="mapa-zona">
+      <pc-mapa [marcadores]="marcadores()" [seleccion]="sel() ? 'z-' + sel()!.c_cod_zona : null"
+               etiqueta="Mapa del pronóstico meteorológico" (elegir)="elegir($event.slice(2))" />
+      <div class="flotante">
+        <h3>Pronóstico · {{ dia() ? f.diaCorto(dia()!) : '—' }}</h3>
+        <span class="muted">{{ lista().length }} zonas · mínima y máxima del día{{ departamento() ? ' · ' + nombreDep(departamento()) : '' }}</span>
+      </div>
+      <div class="leyenda escala-temp">
+        <span>Temperatura mínima y máxima (°C)</span><i class="barra-escala" [style.background]="escala"></i><span class="marcas"><small>-20</small><small>0</small><small>20</small><small>40</small></span>
+      </div>
+
+      @if (ficha(); as z) {
+        <aside class="ficha-zona" aria-label="Pronóstico de la zona">
+          <div class="fz-h"><h2><i class="bx bx-map-pin"></i>{{ f.titulo(z.p.v_nom_zona) }}</h2>
+            <button type="button" class="cerrar" (click)="elegir(null)" aria-label="Cerrar"><i class="bx bx-x"></i></button></div>
+          @if (z.hoy; as h) {
+            <span class="fz-dia"><i class="bx bx-calendar"></i>{{ f.diaTitulo(h.x.d_fec_diapron) }} · {{ nombreDep(z.p.v_cod_dep) }}</span>
+            <div class="fz-temps">
+              @if (f.iconoMeteo(h.x.v_cod_icono); as src) { <img [src]="src" alt="" width="44" height="44"> }
+              <b><i class="bx bx-up-arrow-alt"></i>{{ h.max ?? '—' }}°C</b><b><i class="bx bx-down-arrow-alt"></i>{{ h.min ?? '—' }}°C</b>
+            </div>
+            <div class="fz-escala" [style.background]="z.escala">
+              @if (h.min != null) { <i [style.left.%]="f.posicion(h.min, -20, 40)" class="m-min"></i> }
+              @if (h.max != null) { <i [style.left.%]="f.posicion(h.max, -20, 40)" class="m-max"></i> }
+            </div>
+            <p class="fz-desc">{{ h.x.v_des_pron }}</p>
+          }
+          <div class="fz-prox"><span class="eyebrow">Próximos días</span><span class="rango"><b class="min">{{ z.bajo }}°</b> → <b class="max">{{ z.alto }}°</b></span></div>
+          @for (d of z.dias; track d.x.d_fec_diapron) {
+            <button type="button" class="fz-fila" [class.on]="d.x.d_fec_diapron === dia()" (click)="elegirDia(d.x.d_fec_diapron)">
+              @if (f.iconoMeteo(d.x.v_cod_icono); as src) { <img [src]="src" alt="" width="22" height="22"> }
+              <b>{{ f.diaTitulo(d.x.d_fec_diapron) }}</b><span class="num">{{ d.min ?? '—' }}° / {{ d.max ?? '—' }}°</span>
+              <span class="fz-barra">@if (d.min != null && d.max != null) {<i [style.left.%]="f.posicion(d.min, z.bajo, z.alto)" [style.width.%]="f.posicion(d.max, z.bajo, z.alto) - f.posicion(d.min, z.bajo, z.alto)" [style.background]="z.rango"></i>}</span>
+            </button>
+          }
+          <p class="nota">Publicado el {{ z.p.d_fec_pron }}. Sujeto a revisión y actualización.</p>
+        </aside>
+      }
+    </div>
+  </div>
+</div>

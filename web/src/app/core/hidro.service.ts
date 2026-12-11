@@ -2,6 +2,7 @@ import { Injectable, computed, inject } from '@angular/core';
 import { leerFecha } from '../ui/util';
 import { DatosService, Recurso } from './datos.service';
 import { AvisoPublico, EstacionPublica, Nivel } from './modelo';
+import { AvisoMeteo } from './modelo-meteo';
 import { PRODS, Producto } from './productos';
 
 /** Indicadores de hidrología derivados de la API (los mismos que muestra el observatorio). */
@@ -32,8 +33,19 @@ export class HidroService {
   /** Productos con datos: los demás no se muestran. */
   readonly disponibles = computed<Producto[]>(() => PRODS.filter(p => !!this.recurso(p).datos()));
 
+  /** Avisos meteorológicos recientes: primero los que siguen en curso o por empezar, del más grave al menos grave. */
+  readonly avisosMeteo = computed(() => [...(this.datos.avisosMeteo.datos() ?? [])].sort((a, b) =>
+    Number(finalizado(a)) - Number(finalizado(b)) || b.level.code - a.level.code || b.number - a.number));
+  readonly avisosMeteoActivos = computed(() => this.avisosMeteo().filter(a => !finalizado(a)));
+
   recurso(p: Producto): Recurso<unknown> {
-    return p.clave === 'hidro-avisos' ? this.datos.avisos : p.clave === 'hidro-monitoreo' ? this.datos.estaciones : this.datos.pronosticos;
+    switch (p.clave) {
+      case 'hidro-avisos': return this.datos.avisos;
+      case 'hidro-monitoreo': return this.datos.estaciones;
+      case 'hidro-pronostico': return this.datos.pronosticos;
+      case 'meteo-avisos': return this.datos.avisosMeteo;
+      case 'meteo-pronostico': return this.datos.pronosticosMeteo;
+    }
   }
 
   estacion(codigo: string | null | undefined): EstacionPublica | null {
@@ -44,4 +56,6 @@ export class HidroService {
 /** 0 sin dato, 1 normal, 2..4 moderada, fuerte, extrema según la lectura frente a sus umbrales. */
 export const estado = (e: EstacionPublica) => !e.reading ? 0 : e.reading.state?.code ?? 1;
 export const nivelEstado = (e: EstacionPublica): Nivel | null => e.reading?.state ?? null;
-const porGravedad = (a: AvisoPublico, b: AvisoPublico) => b.level.code - a.level.code || b.number - a.number;
+/** Aviso meteorológico que ya terminó o fue cancelado. */
+export const finalizado = (a: AvisoMeteo) => a.status === 'Finalizado' || a.cancelled;
+const porGravedad =(a: AvisoPublico, b: AvisoPublico) => b.level.code - a.level.code || b.number - a.number;

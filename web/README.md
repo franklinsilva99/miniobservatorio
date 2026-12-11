@@ -18,19 +18,25 @@ npx ng serve            # http://localhost:4202, /api → http://localhost:8097 
 npx ng build            # dist/web/browser
 ```
 
-Requiere `phisis-publico` levantado (puerto 8097).
+Requiere `phisis-publico` levantado (puerto 8097). Meteorología (`/api/v1/public`) va al puerto 8099: sin su sistema,
+`node tools/meteo-mock.mjs` sirve las respuestas de ejemplo de `tools/meteo-ejemplos` (entregadas por su equipo);
+con `--demo`, datos de PRUEBA con más volumen (`tools/meteo-demo.mjs`: 36 zonas y 3 avisos con polígonos por departamento).
 
 ## Páginas
 
 | Ruta | Contenido |
 |---|---|
-| `/` | Inicio: situación hidrológica, mapa, aviso más grave, pronóstico, estaciones sobre umbral |
+| `/` | Inicio: situación hidrológica, mapa (capas de monitoreo, avisos, tiempo y pronóstico; polígonos del aviso meteorológico), aviso meteorológico más grave, pronóstico 3 días, aviso hidrológico, estaciones sobre umbral |
 | `/hidrologia/monitoreo?estacion=` | Estado, estaciones, mapa, indicadores y ficha con hidrograma |
 | `/hidrologia/avisos?aviso=` | Avisos publicados, panel corto del aviso elegido e histórico por año |
 | `/hidrologia/avisos/{id}` | Aviso completo: detalle, niveles de peligro, áreas, mapa con centros poblados, hidrograma y reporte (se arma en el navegador) |
 | `/hidrologia/pronostico?estacion=` | Estaciones con pronóstico vigente y su serie |
+| `/meteorologia/avisos?aviso=` | Avisos meteorológicos recientes, polígonos del aviso en el mapa, panel corto e histórico por año |
+| `/meteorologia/avisos/{id}` | Aviso meteorológico completo: un día por pestaña, peligro y recomendación, polígonos, departamentos y provincias, descargas (se arma en el navegador) |
 
-Meteorología aparecerá cuando su sistema publique su API (`src/app/core/productos.ts`).
+| `/meteorologia/pronostico?zona=` | Pronóstico meteorológico por localidad: días en pestañas, departamento, ícono, máxima y mínima en el mapa y ficha de la localidad |
+
+Cada producto aparece solo si su sistema responde (`src/app/core/productos.ts`). Íconos oficiales del tiempo en `public/img/meteo-iconos` (los mismos del sistema de pronóstico).
 
 ## Estructura
 

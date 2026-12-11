@@ -2,6 +2,8 @@ import { Marcador } from '../ui/mapa';
 import { estilo, fmt, titulo, unidad } from '../ui/util';
 import { estado } from './hidro.service';
 import { AvisoPublico, EstacionPublica, PronosticoPublico } from './modelo';
+import { PronosticoMeteo, iconoMeteo } from './modelo-meteo';
+import { colorTemp, grados, tintaTemp } from '../ui/temperatura';
 
 /** Valor principal de la lectura: caudal si existe, si no nivel. */
 export function valorPrincipal(e: EstacionPublica): string | null {
@@ -28,3 +30,17 @@ export const marcadorPronostico = (p: PronosticoPublico): Marcador | null => p.l
 
 export const sinNulos = <T>(xs: (T | null)[]) => xs.filter((x): x is T => x != null);
 export { unidad };
+
+/** Zona del pronóstico meteorológico del día: ícono del tiempo, nombre y fichas de mínima y máxima (como el observatorio). */
+export function marcadorMeteo(p: PronosticoMeteo, dia: string | null): Marcador | null {
+  const lat = Number(p.n_lat_sig), lon = Number(p.n_lon_sig);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  const d = p.pronostico.find(x => x.d_fec_diapron === dia) ?? null;
+  const min = grados(d?.n_tem_min), max = grados(d?.n_tem_max);
+  return {
+    id: 'z-' + p.c_cod_zona, lat, lon, forma: 'meteo', fondo: '#ffffff', apagado: !d, nombre: titulo(p.v_nom_zona),
+    icono: iconoMeteo(d?.v_cod_icono) ?? undefined,
+    fichas: [{ t: `${min ?? '—'}°`, fondo: colorTemp(min), tinta: tintaTemp(min) }, { t: `${max ?? '—'}°`, fondo: colorTemp(max), tinta: tintaTemp(max) }],
+    titulo: `${titulo(p.v_nom_zona)} · ${d ? `${min}° / ${max}° · ${d.v_des_pron}` : 'Sin pronóstico ese día'}`,
+  };
+}

@@ -1,0 +1,128 @@
+{
+ "status": true,
+ "message": null,
+ "data": [
+  {
+   "cod_dep": "01",
+   "cod_chr": "a",
+   "nom_dep": "AMAZONAS"
+  },
+  {
+   "cod_dep": "02",
+   "cod_chr": "b",
+   "nom_dep": "ANCASH"
+  },
+  {
+   "cod_dep": "03",
+   "cod_chr": "c",
+   "nom_dep": "APURIMAC"
+  },
+  {
+   "cod_dep": "04",
+   "cod_chr": "d",
+   "nom_dep": "AREQUIPA"
+  },
+  {
+   "cod_dep": "05",
+   "cod_chr": "e",
+   "nom_dep": "AYACUCHO"
+  },
+  {
+   "cod_dep": "06",
+   "cod_chr": "f",
+   "nom_dep": "CAJAMARCA"
+  },
+  {
+   "cod_dep": "08",
+   "cod_chr": "h",
+   "nom_dep": "CUSCO"
+  },
+  {
+   "cod_dep": "09",
+   "cod_chr": "i",
+   "nom_dep": "HUANCAVELICA"
+  },
+  {
+   "cod_dep": "10",
+   "cod_chr": "j",
+   "nom_dep": "HUANUCO"
+  },
+  {
+   "cod_dep": "11",
+   "cod_chr": "k",
+   "nom_dep": "ICA"
+  },
+  {
+   "cod_dep": "12",
+   "cod_chr": "l",
+   "nom_dep": "JUNIN"
+  },
+  {
+   "cod_dep": "13",
+   "cod_chr": "m",
+   "nom_dep": "LA LIBERTAD"
+  },
+  {
+   "cod_dep": "14",
+   "cod_chr": "n",
+   "nom_dep": "LAMBAYEQUE"
+  },
+  {
+   "cod_dep": "15",
+   "cod_chr": "o",
+   "nom_dep": "LIMA"
+  },
+  {
+   "cod_dep": "16",
+   "cod_chr": "p",
+   "nom_dep": "LORETO"
+  },
+  {
+   "cod_dep": "17",
+   "cod_chr": "q",
+   "nom_dep": "MADRE DE DIOS"
+  },
+  {
+   "cod_dep": "18",
+   "cod_chr": "r",
+   "nom_dep": "MOQUEGUA"
+  },
+  {
+   "cod_dep": "19",
+   "cod_chr": "s",
+   "nom_dep": "PASCO"
+  },
+  {
+   "cod_dep": "20",
+   "cod_chr": "t",
+   "nom_dep": "PIURA"
+  },
+  {
+   "cod_dep": "21",
+   "cod_chr": "u",
+   "nom_dep": "PUNO"
+  },
+  {
+   "cod_dep": "22",
+   "cod_chr": "v",
+   "nom_dep": "SAN MARTIN"
+  },
+  {
+   "cod_dep": "23",
+   "cod_chr": "w",
+   "nom_dep": "TACNA"
+  },
+  {
+   "cod_dep": "24",
+   "cod_chr": "x",
+   "nom_dep": "TUMBES"
+  },
+  {
+   "cod_dep": "25",
+   "cod_chr": "y",
+   "nom_dep": "UCAYALI"
+  }
+ ],
+ "trace": null,
+ "validations": null
+}

@@ -1,0 +1,67 @@
+/* Pronóstico meteorológico como el observatorio; lista, buscador y pestañas base vienen del pronóstico hidrológico. */
+.ext { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); margin-right: 6px; }
+.lateral-b { gap: 10px; }
+.lateral-b select.buscar { margin-bottom: 4px; }
+.selector-dias { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 4px; background: var(--surface-2); }
+.selector-dias button { padding: 9px 6px; border: 1px solid transparent; border-radius: 4px; background: none; cursor: pointer; color: var(--ink);
+  font: 800 12px/1 var(--font); letter-spacing: .04em; text-transform: uppercase; }
+.selector-dias button.on { background: var(--surface); border-color: var(--nav-ink); color: var(--nav-ink); }
+.selector-dias button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+.leyenda-graf { display: flex; gap: 14px; justify-content: center; font-size: 12px; color: var(--ink-muted); }
+.leyenda-graf span::before { content: ''; display: inline-block; width: 14px; height: 2px; margin-right: 5px; vertical-align: 3px; background: var(--c); }
+.l-max { --c: #f97316; }
+.l-min { --c: #0891b2; }
+.graf { width: 100%; height: auto; overflow: visible; }
+.graf text { font: 500 8.5px var(--font); fill: var(--ink-muted); }
+.graf .eje { stroke: var(--line); stroke-dasharray: 2 3; }
+.graf path { fill: none; stroke-width: 1.8; }
+.graf path.s-max { stroke: #f97316; }
+.graf path.s-min { stroke: #0891b2; }
+.graf circle { fill: var(--surface); stroke-width: 1.8; }
+.graf circle.s-max { stroke: #f97316; }
+.graf circle.s-min { stroke: #0891b2; }
+
+.histo { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: 120px; align-items: end; padding: 0 2px; }
+.barra-h { display: grid; grid-template-rows: auto 1fr auto; height: 100%; text-align: center; }
+.barra-h .cuenta { font: 700 10.5px/1.4 var(--font); color: var(--ink-muted); }
+.barra-h i { align-self: end; display: block; min-height: 2px; border-radius: 2px 2px 0 0; }
+.barra-h small { padding-top: 4px; border-top: 1px solid var(--line); font-size: 11px; color: var(--ink-muted); }
+
+.icono-t { width: 36px; height: 36px; flex: none; object-fit: contain; }
+.item { align-items: center; }
+.fichas { display: inline-flex; border-radius: 3px; overflow: hidden; border: 1px solid rgb(0 0 0 / .15); }
+.fichas b { padding: 3px 6px; font: 800 11.5px/1.1 var(--font); }
+.max { color: #ea580c; }
+.min { color: #0891b2; }
+
+.leyenda.escala-temp { display: grid; grid-template-columns: 180px; gap: 4px; padding: 8px 10px; font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.barra-escala { height: 8px; border-radius: 4px; }
+.escala-temp .marcas { display: flex; justify-content: space-between; color: var(--ink-muted); font-weight: 500; letter-spacing: 0; }
+
+/* Ficha flotante de la zona (a la izquierda de los controles del mapa), como el observatorio. */
+.ficha-zona { position: absolute; top: 12px; right: 58px; z-index: 3; width: min(300px, calc(100% - 80px)); max-height: calc(100% - 24px);
+  overflow-y: auto; display: grid; gap: 9px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 6px; box-shadow: 0 6px 18px rgb(0 0 0 / .15); }
+.fz-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.fz-h h2 { margin: 0; display: flex; gap: 6px; align-items: center; font: 800 14px/1.2 var(--font); letter-spacing: .04em; text-transform: uppercase; color: var(--ink); }
+.fz-dia { display: flex; gap: 6px; align-items: center; font-size: 12.5px; font-weight: 700; color: var(--ink); }
+.fz-temps { display: flex; align-items: center; gap: 14px; }
+.fz-temps b { display: inline-flex; align-items: center; font: 800 21px/1 var(--font); color: var(--ink); }
+.fz-escala { position: relative; height: 7px; border-radius: 4px; }
+.fz-escala i { position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%; background: #fff; transform: translate(-50%, -50%); border: 2px solid var(--c); }
+.fz-escala .m-min { --c: #0891b2; }
+.fz-escala .m-max { --c: #ea580c; }
+.fz-desc { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--ink); }
+.fz-prox { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid var(--line); }
+.fz-prox .rango { font-size: 12px; font-weight: 700; }
+.fz-fila { display: grid; grid-template-columns: 22px 1fr auto; grid-template-rows: auto 5px; gap: 3px 8px; align-items: center; padding: 7px 8px;
+  border: 1px solid transparent; border-radius: 4px; background: none; cursor: pointer; text-align: left; color: var(--ink); font-size: 12px; }
+.fz-fila.on { border-color: var(--nav-ink); background: color-mix(in srgb, var(--nav-ink) 6%, transparent); }
+.fz-fila img { grid-row: 1 / 3; }
+.fz-fila .num { font-weight: 700; }
+.fz-barra { grid-column: 2 / 4; position: relative; height: 5px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.fz-barra i { position: absolute; top: 0; bottom: 0; min-width: 6px; border-radius: 3px; }
+.nota { margin: 0; font-size: 11px; font-style: italic; color: var(--ink-muted); }
+
+@media (max-width: 760px) { .ficha-zona { position: static; width: auto; max-height: none; margin: 8px; } }

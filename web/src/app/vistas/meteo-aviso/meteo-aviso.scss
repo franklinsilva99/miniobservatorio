@@ -1,0 +1,17 @@
+/* Aviso meteorológico: detalle y mapa (sin la columna del hidrograma); pestañas por día como el observatorio. */
+.av-cuerpo.meteo { grid-template-columns: 360px minmax(0, 1fr); }
+.dias { display: flex; flex-wrap: wrap; gap: 6px; }
+.dias button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 4px;
+  background: var(--surface); color: var(--ink); cursor: pointer; font: 700 12.5px/1 var(--font); text-transform: capitalize; }
+.dias button.on { border-color: var(--nav-ink); box-shadow: 0 0 0 1px var(--nav-ink); }
+.dias i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgb(0 0 0 / .2); }
+.dias small { font-weight: 500; text-transform: none; color: var(--ink-muted); }
+.chips { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.descargas { display: flex; flex-wrap: wrap; gap: 6px; }
+.lista { display: grid; gap: 2px; }
+.provincias { margin: 2px 0 8px 34px; padding: 0; list-style: none; columns: 2; font-size: 12.5px; color: var(--ink); }
+.provincias li { padding: 2px 0; break-inside: avoid; }
+.leyenda .cuadro { display: inline-block; width: 12px; height: 12px; margin-right: 5px; vertical-align: -1px; border: 1px solid rgb(0 0 0 / .2); }
+
+@media (max-width: 1200px) { .av-cuerpo.meteo { grid-template-columns: 320px minmax(0, 1fr); } }
+@media (max-width: 760px) { .av-cuerpo.meteo { grid-template-columns: minmax(0, 1fr); } }

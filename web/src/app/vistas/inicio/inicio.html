@@ -1,4 +1,4 @@
-<h1 class="sr-only">Portal de Contingencia: hidrología del Perú</h1>
+<h1 class="sr-only">Portal de Contingencia: tiempo y agua del Perú</h1>
 <div class="inicio">
   <!-- Tarjeta destacada (como «Tiempo en…» del observatorio) -->
   <section class="hero" aria-label="Monitoreo hidrológico en todo el Perú">
@@ -26,10 +26,13 @@
 
   <!-- Mapa -->
   <section class="card mapa-ini" aria-label="Mapa nacional">
-    <pc-mapa [marcadores]="marcadores()" etiqueta="Mapa nacional de estaciones, avisos y pronósticos" (elegir)="abrir($event)" />
+    <pc-mapa [marcadores]="marcadores()" [poligonos]="poligonos()" etiqueta="Mapa nacional de estaciones, avisos y pronósticos" (elegir)="abrir($event)" />
     <div class="capas" role="group" aria-label="Capas del mapa">
       <button type="button" [class.on]="capas().estaciones" [attr.aria-pressed]="capas().estaciones" (click)="alternar('estaciones')" title="Estaciones de monitoreo"><i class="bx bx-pulse"></i><span>Monitoreo</span></button>
       <button type="button" [class.on]="capas().avisos" [attr.aria-pressed]="capas().avisos" (click)="alternar('avisos')" title="Avisos hidrológicos"><i class="bx bx-water"></i><span>Avisos</span></button>
+      @if (zonas().length) {
+        <button type="button" [class.on]="capas().tiempo" [attr.aria-pressed]="capas().tiempo" (click)="alternar('tiempo')" title="Pronóstico meteorológico de hoy"><i class="bx bx-sun"></i><span>Tiempo</span></button>
+      }
       @if (H.pronosticos().length) {
         <button type="button" [class.on]="capas().pronostico" [attr.aria-pressed]="capas().pronostico" (click)="alternar('pronostico')" title="Pronóstico hidrológico"><i class="bx bx-trending-up"></i><span>Pronóstico</span></button>
       }
@@ -41,11 +44,63 @@
       <span><i class="c" style="background:#fff"></i>Estación normal</span>
       <span><i class="c anillo"></i>Aviso</span>
       @if (capas().pronostico) { <span><i></i>Pronóstico</span> }
+      @if (capas().tiempo) {
+        <hr><b>Temperatura mínima y máxima</b>
+        <span class="escala" [style.background]="escala"></span>
+        <span class="marcas"><small>-20°</small><small>0°</small><small>20°</small><small>40°</small></span>
+      }
     </div>
   </section>
 
   <!-- Columna derecha -->
   <div class="der">
+    @if (avisoMeteo(); as a) {
+      <section class="card aviso" [style.--tinte]="f.estilo(a.level).bg" aria-label="Aviso meteorológico más grave">
+        <div class="aviso-top">
+          <div class="aviso-meta">
+            <pc-nivel [nivel]="a.level" [icono]="true" />
+            <span class="muted">Aviso N° {{ a.number }}</span>
+          </div>
+          <span class="muted n">{{ H.avisosMeteoActivos().length }} aviso{{ H.avisosMeteoActivos().length === 1 ? '' : 's' }} meteorológico{{ H.avisosMeteoActivos().length === 1 ? '' : 's' }}</span>
+          <span class="g" [innerHTML]="gaugeMeteo() | html"></span>
+        </div>
+        <h3>{{ a.title }}</h3>
+        <span class="fecha"><i class="bx bx-calendar"></i>{{ f.corta(a.startDate) }} → {{ f.corta(a.endDate) }}</span>
+        @if (peligroMeteo(); as t) { <p class="texto">{{ t }}</p> }
+        <div class="acciones">
+          <a class="btn btn--suave" routerLink="/meteorologia/avisos" [queryParams]="{ aviso: a.id }"><i class="bx bx-show"></i>Ver aviso</a>
+          <button type="button" class="btn btn--suave" (click)="alternar('avisosMeteo')"><i class="bx" [class.bx-layer-minus]="capas().avisosMeteo" [class.bx-layer-plus]="!capas().avisosMeteo"></i>{{ capas().avisosMeteo ? 'Ocultar en el mapa' : 'Mostrar en el mapa' }}</button>
+          @if (H.avisosMeteoActivos().length > 1) {
+            <span class="carrusel">
+              <button type="button" (click)="moverAvisoMeteo(-1)" aria-label="Aviso anterior"><i class="bx bx-chevron-left"></i></button>
+              <span>{{ iAvisoMeteo() % H.avisosMeteoActivos().length + 1 }} / {{ H.avisosMeteoActivos().length }}</span>
+              <button type="button" (click)="moverAvisoMeteo(1)" aria-label="Aviso siguiente"><i class="bx bx-chevron-right"></i></button>
+            </span>
+          }
+        </div>
+      </section>
+    }
+
+    @if (zona(); as z) {
+      <section class="card">
+        <div class="card-h"><h3 class="card-t"><i class="bx bx-calendar"></i>Pronóstico 3 días</h3>
+          <select class="zona-sel" aria-label="Zona del pronóstico" [value]="z.c_cod_zona" (change)="zonaElegida.set($any($event.target).value)">
+            @for (x of zonas(); track x.c_cod_zona) { <option [value]="x.c_cod_zona" [selected]="x.c_cod_zona === z.c_cod_zona">{{ f.titulo(x.v_nom_zona) }}</option> }
+          </select></div>
+        <div class="card-b">
+          <div class="tres-dias">
+            @for (d of z.pronostico.slice(0, 3); track d.d_fec_diapron; let i = $index) {
+              <a routerLink="/meteorologia/pronostico" [queryParams]="{ zona: z.c_cod_zona }" [title]="d.v_des_pron">
+                <b>{{ diaZona(d.d_fec_diapron, i).t }}</b><small>{{ diaZona(d.d_fec_diapron, i).f }}</small>
+                @if (m.iconoMeteo(d.v_cod_icono); as src) { <img [src]="src" alt="" width="40" height="40"> }
+                <span class="t-max">{{ d.n_tem_max }}°</span><span class="t-min">{{ d.n_tem_min }}°</span>
+              </a>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
     @if (aviso(); as a) {
       <section class="card aviso" [style.--tinte]="f.estilo(a.level).bg" aria-label="Aviso más grave">
         <div class="aviso-top">

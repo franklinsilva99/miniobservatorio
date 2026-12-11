@@ -1,6 +1,6 @@
 import { afterNextRender, Component, DestroyRef, effect, ElementRef, inject, input, output, viewChild } from '@angular/core';
 import type { FeatureCollection } from 'geojson';
-import type { Map as MapaGl, Marker } from 'maplibre-gl';
+import type { GeoJSONSource, Map as MapaGl, Marker } from 'maplibre-gl';
 
 import { TemaService } from '../core/tema.service';
 import { cargarMapa, colorPorDepartamento, estiloMapa, LIMITES, PERU } from './mapa-estilo';
@@ -12,11 +12,15 @@ export interface Marcador {
   id: string;
   lat: number;
   lon: number;
-  forma: 'punto' | 'aviso' | 'pronostico' | 'centro';
+  forma: 'punto' | 'aviso' | 'pronostico' | 'centro' | 'meteo';
   fondo: string;
   titulo: string;
   valor?: string;
   apagado?: boolean;
+  /** Pronóstico meteorológico: ícono del tiempo, nombre siempre visible y fichas de temperatura (mínima y máxima). */
+  icono?: string;
+  nombre?: string;
+  fichas?: { t: string; fondo: string; tinta: string }[];
 }
 
 /**
@@ -37,6 +41,8 @@ export class Mapa {
   readonly etiqueta = input('Mapa del Perú');
   /** Encuadre inicial [oeste, sur, este, norte] en lugar de todo el Perú (p. ej. la estación y sus centros poblados). */
   readonly encuadre = input<[number, number, number, number] | null>(null);
+  /** Polígonos de un aviso meteorológico; cada entidad con su nivel `n` (1 a 4), coloreada como el observatorio. */
+  readonly poligonos = input<FeatureCollection | null>(null);
   readonly elegir = output<string>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -55,6 +61,7 @@ export class Mapa {
     inject(DestroyRef).onDestroy(() => this.mapa?.remove());
     effect(() => this.pintar(this.marcadores(), this.seleccion(), this.valores()));
     effect(() => this.resaltar(this.departamentos()));
+    effect(() => this.dibujarPoligonos(this.poligonos()));
     effect(() => this.enfocar(this.seleccion()));
     effect(() => { if (this.encuadre() && !this.tocado) this.encuadrar(); });
     effect(() => {
@@ -87,6 +94,7 @@ export class Mapa {
     });
     mapa.on('style.load', () => {
       this.resaltar(this.departamentos());
+      this.dibujarPoligonos(this.poligonos());
       this.centrosPoblados();
     });
     mapa.on('zoomend', () => this.centrosPoblados());
@@ -140,6 +148,7 @@ export class Mapa {
     el.style.setProperty('--c', m.fondo);
     el.title = m.titulo;
     el.setAttribute('aria-label', m.titulo);
+    if (m.forma === 'meteo') return this.elementoMeteo(el, m);
     el.innerHTML = m.forma === 'aviso' ? '<i class="bx bx-broadcast" aria-hidden="true"></i>'
       : m.forma === 'centro' ? '<i class="bx bxs-home" aria-hidden="true"></i>' : '';
     const texto = elegido ? m.titulo.split(' · ')[0] : valores || m.forma === 'centro' ? m.valor : null;
@@ -153,11 +162,56 @@ export class Mapa {
     return el;
   }
 
+  /** Como el observatorio: punto, ícono del tiempo arriba, nombre a la derecha y fichas de mínima y máxima debajo. */
+  private elementoMeteo(el: HTMLElement, m: Marcador): HTMLElement {
+    if (m.icono) {
+      const img = document.createElement('img');
+      img.src = m.icono;
+      img.alt = '';
+      img.className = 'mk-icono';
+      el.appendChild(img);
+    }
+    if (m.nombre) {
+      const n = document.createElement('span');
+      n.className = 'mk-meteo-nombre';
+      n.textContent = m.nombre;
+      el.appendChild(n);
+    }
+    if (m.fichas?.length) {
+      const f = document.createElement('span');
+      f.className = 'mk-fichas';
+      for (const x of m.fichas) {
+        const c = document.createElement('b');
+        c.textContent = x.t;
+        c.style.background = x.fondo;
+        c.style.color = x.tinta;
+        f.appendChild(c);
+      }
+      el.appendChild(f);
+    }
+    el.addEventListener('click', e => { e.stopPropagation(); this.elegir.emit(m.id); });
+    return el;
+  }
+
   /** Lleva el mapa al marcador elegido sin alejarlo si ya estaba más cerca. */
   private enfocar(sel: string | null): void {
     const m = sel ? this.marcadores().find(x => x.id === sel) : null;
     if (!this.mapa || !m) return;
     this.mapa.flyTo({ center: [m.lon, m.lat], zoom: Math.max(this.mapa.getZoom(), 9), speed: 1.4 });
+  }
+
+  /** Bajo los límites departamentales, para que los contornos sigan a la vista; el nivel más alto queda encima. */
+  private dibujarPoligonos(fc: FeatureCollection | null): void {
+    const m = this.mapa;
+    if (!m?.getLayer('dep-linea')) return;
+    const datos = fc ?? { type: 'FeatureCollection', features: [] };
+    const fuente = m.getSource('aviso') as GeoJSONSource | undefined;
+    if (fuente) { fuente.setData(datos); return; }
+    m.addSource('aviso', { type: 'geojson', data: datos });
+    const color = ['match', ['get', 'n'], 1, '#22c55e', 2, '#ffff00', 3, '#ffa500', 4, '#ff0000', '#94a3b8'] as never;
+    m.addLayer({ id: 'aviso-relleno', type: 'fill', source: 'aviso', layout: { 'fill-sort-key': ['get', 'n'] },
+      paint: { 'fill-color': color, 'fill-opacity': 0.6 } }, 'dep-linea');
+    m.addLayer({ id: 'aviso-linea', type: 'line', source: 'aviso', paint: { 'line-color': '#7f1d1d', 'line-width': 0.6, 'line-opacity': 0.5 } }, 'dep-linea');
   }
 
   private resaltar(colores: Record<string, string>): void {

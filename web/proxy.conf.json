@@ -1,4 +1,8 @@
 {
+  "/api/v1/public": {
+    "target": "http://localhost:8099",
+    "secure": false
+  },
   "/api": {
     "target": "http://localhost:8097",
     "secure": false

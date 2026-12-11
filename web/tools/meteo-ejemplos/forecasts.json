@@ -1,0 +1,136 @@
+{
+ "status": true,
+ "message": null,
+ "data": [
+  {
+   "c_cod_zona": "0001",
+   "v_cod_dep": "15",
+   "v_nom_zona": "LIMA OESTE / CALLAO",
+   "n_lat_sig": "-12.065",
+   "n_lon_sig": "-77.126",
+   "v_cod_icono": "003",
+   "d_fec_pron": "11/12/2026",
+   "pronostico": [
+    {
+     "d_fec_diapron": "2026-12-11",
+     "n_tem_max": "25",
+     "n_tem_min": "18",
+     "v_cod_icono": "003",
+     "v_des_pron": "Cielo nublado parcial durante el día."
+    },
+    {
+     "d_fec_diapron": "2026-12-12",
+     "n_tem_max": "26",
+     "n_tem_min": "18",
+     "v_cod_icono": "003",
+     "v_des_pron": "Cielo nublado parcial durante el día."
+    },
+    {
+     "d_fec_diapron": "2026-12-13",
+     "n_tem_max": "27",
+     "n_tem_min": "18",
+     "v_cod_icono": "003",
+     "v_des_pron": "Cielo nublado parcial durante el día."
+    }
+   ]
+  },
+  {
+   "c_cod_zona": "0012",
+   "v_cod_dep": "01",
+   "v_nom_zona": "CHACHAPOYAS",
+   "n_lat_sig": "-6.22949",
+   "n_lon_sig": "-77.8725",
+   "v_cod_icono": "003",
+   "d_fec_pron": "11/12/2026",
+   "pronostico": [
+    {
+     "d_fec_diapron": "2026-12-11",
+     "n_tem_max": "25",
+     "n_tem_min": "18",
+     "v_cod_icono": "003",
+     "v_des_pron": "Cielo nublado parcial durante el día."
+    },
+    {
+     "d_fec_diapron": "2026-12-12",
+     "n_tem_max": "26",
+     "n_tem_min": "18",
+     "v_cod_icono": "003",
+     "v_des_pron": "Cielo nublado parcial durante el día."
+    },
+    {
+     "d_fec_diapron": "2026-12-13",
+     "n_tem_max": "27",
+     "n_tem_min": "18",
+     "v_cod_icono": "003",
+     "v_des_pron": "Cielo nublado parcial durante el día."
+    }
+   ]
+  },
+  {
+   "c_cod_zona": "0032",
+   "v_cod_dep": "15",
+   "v_nom_zona": "HUACHO",
+   "n_lat_sig": "-11.112",
+   "n_lon_sig": "-77.611",
+   "v_cod_icono": "003",
+   "d_fec_pron": "11/12/2026",
+   "pronostico": [
+    {
+     "d_fec_diapron": "2026-12-11",
+     "n_tem_max": "25",
+     "n_tem_min": "18",
+     "v_cod_icono": "003",
+     "v_des_pron": "Cielo nublado parcial durante el día."
+    },
+    {
+     "d_fec_diapron": "2026-12-12",
+     "n_tem_max": "26",
+     "n_tem_min": "18",
+     "v_cod_icono": "003",
+     "v_des_pron": "Cielo nublado parcial durante el día."
+    },
+    {
+     "d_fec_diapron": "2026-12-13",
+     "n_tem_max": "27",
+     "n_tem_min": "18",
+     "v_cod_icono": "003",
+     "v_des_pron": "Cielo nublado parcial durante el día."
+    }
+   ]
+  },
+  {
+   "c_cod_zona": "0118",
+   "v_cod_dep": "01",
+   "v_nom_zona": "BAGUA GRANDE",
+   "n_lat_sig": "-5.89369",
+   "n_lon_sig": "-78.23725",
+   "v_cod_icono": "003",
+   "d_fec_pron": "11/12/2026",
+   "pronostico": [
+    {
+     "d_fec_diapron": "2026-12-11",
+     "n_tem_max": "25",
+     "n_tem_min": "18",
+     "v_cod_icono": "003",
+     "v_des_pron": "Cielo nublado parcial durante el día."
+    },
+    {
+     "d_fec_diapron": "2026-12-12",
+     "n_tem_max": "26",
+     "n_tem_min": "18",
+     "v_cod_icono": "003",
+     "v_des_pron": "Cielo nublado parcial durante el día."
+    },
+    {
+     "d_fec_diapron": "2026-12-13",
+     "n_tem_max": "27",
+     "n_tem_min": "18",
+     "v_cod_icono": "003",
+     "v_des_pron": "Cielo nublado parcial durante el día."
+    }
+   ]
+  }
+ ],
+ "trace": null,
+ "validations": null
+}

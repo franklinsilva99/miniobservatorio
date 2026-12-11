@@ -1,0 +1,26 @@
+{
+ "status": true,
+ "message": null,
+ "data": [
+  {
+   "id": "b7c17bf8-25a4-4783-97ba-9beb1c2c60cc",
+   "number": 9000,
+   "year": 2026,
+   "title": "INCREMENTO DE TEMPERATURA DIURNA",
+   "status": "Emitido",
+   "cancelled": false,
+   "emissionDate": "11/12/2026 10:00 horas",
+   "startDate": "12/12/2026 00:00 horas",
+   "endDate": "12/12/2026 23:59 horas",
+   "durationHours": 24,
+   "level": {
+    "code": 4,
+    "name": "Extrema",
+    "colorBackground": "#ff0000",
+    "colorText": "#ffffff"
+   }
+  }
+ ],
+ "trace": null,
+ "validations": null
+}

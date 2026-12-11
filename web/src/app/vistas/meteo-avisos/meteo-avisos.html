@@ -1,0 +1,126 @@
+<div class="pag">
+  <header class="card pag-h">
+    <a class="volver" routerLink="/" aria-label="Volver al inicio"><i class="bx bx-chevron-left"></i></a>
+    <div class="pag-titulo"><span class="eyebrow">Gestión de riesgo · Avisos</span>
+      <h1>Avisos meteorológicos
+        <pc-acerca enlace="Acerca de los avisos" titulo="Acerca de los avisos meteorológicos">
+          <p>Los avisos meteorológicos advierten de fenómenos que pueden afectar a la población en los próximos días. Cada aviso
+            tiene una o más <b>jornadas</b> (días) y, en cada una, las zonas afectadas por nivel de peligro.</p>
+          <p><b>Moderada</b> (amarillo): fenómeno habitual, potencialmente peligroso para algunas actividades. <b>Fuerte</b>
+            (naranja): fenómeno peligroso. <b>Extrema</b> (rojo): intensidad excepcional, con alto riesgo para la vida y los bienes.</p>
+          <p><b>Emitido</b>: publicado y aún no empieza. <b>Vigente</b>: en curso. <b>Finalizado</b>: ya terminó.</p>
+          <p class="muted">Portal de contingencia: canal alterno de difusión. Información sujeta a revisión y validación.</p>
+        </pc-acerca></h1></div>
+    <div class="pag-herr">
+      <span class="dato">Vigentes <b>{{ vigentes() }}</b></span>
+      @if (H.avisosMeteoActivos()[0]; as a) { <pc-nivel [nivel]="a.level" class="grande" /> }
+    </div>
+  </header>
+
+  <div class="pag-cuerpo" [class.con-panel]="sel()" [class.ver-mapa]="vista() === 'mapa'">
+    <aside class="lateral">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" [class.on]="vista() === 'lista'" (click)="vista.set('lista')">Avisos</button>
+        <button type="button" role="tab" class="solo-movil" [class.on]="vista() === 'mapa'" (click)="vista.set('mapa')">Mapa</button>
+      </div>
+      <div class="lateral-b">
+        <div class="celdas">
+          <div><span>Avisos</span><b>{{ H.avisosMeteo().length }}</b></div>
+          <div><span>Vigentes</span><b>{{ vigentes() }}</b></div>
+          <div><span>Emitidos</span><b>{{ emitidos() }}</b></div>
+        </div>
+        <div class="eyebrow">Avisos publicados</div>
+        <div class="lista">
+          @for (a of H.avisosMeteo(); track a.id) {
+            <button type="button" class="item" [class.on]="enMapa()?.id === a.id" [class.apagado]="f.finalizado(a)" (click)="elegir(a)">
+              <span class="punto" [style.--lv-bg]="f.estilo(a.level).bg"></span>
+              <span class="txt"><b class="az">Aviso N.° {{ a.number }}</b><span class="mayus">{{ a.title }}</span>
+                <span class="estado-m" [class.vig]="a.status === 'Vigente'" [class.fin]="f.finalizado(a)">{{ a.cancelled ? 'Cancelado' : a.status === 'Vigente' ? '• Vigente' : a.status }}</span>
+                <span>{{ a.startDate }} → {{ a.endDate }}</span></span>
+              <pc-nivel [nivel]="a.level" />
+            </button>
+          } @empty { <p class="vacio">No hay avisos meteorológicos recientes.</p> }
+        </div>
+      </div>
+    </aside>
+
+    <div class="mapa-zona">
+      <pc-mapa [poligonos]="poligonos()" etiqueta="Mapa de avisos meteorológicos" />
+      @if (enMapa(); as a) {
+        @if (dia(); as m) {
+          <div class="flotante en-mapa" [style.--lv-bg]="f.estilo(m.level).bg">
+            <span class="eyebrow">En el mapa · Aviso N.° {{ a.number }}</span>
+            <h3>Jornada del {{ m.title }}</h3>
+            <span class="muted">{{ m.level.name }} · {{ m.departments.length }} departamento{{ m.departments.length === 1 ? '' : 's' }} · {{ m.startHour }} a {{ m.endHour }}</span>
+          </div>
+        }
+      }
+      <div class="leyenda">
+        @for (x of porNivel(); track x.n) {
+          <span class="chip-niv"><i class="cuadro" [style.background]="f.NIVELES[x.n].bg"></i>{{ f.NIVELES[x.n].nombre }} <b>{{ x.c }}</b></span>
+        }
+      </div>
+    </div>
+
+    @if (sel(); as a) {
+      <aside class="panel-der" aria-label="Detalle del aviso">
+        <div class="panel-der-h">
+          <div><span class="eyebrow">Aviso N.° {{ a.number }}</span><h2 class="sub-t">Avisos meteorológicos</h2></div>
+          <button type="button" class="cerrar" (click)="elegir(null)" aria-label="Cerrar detalle"><i class="bx bx-x"></i></button>
+        </div>
+        <div class="panel-der-b">
+          <div class="chips"><pc-nivel [nivel]="a.level" class="grande" /><span class="estado-m grande" [class.vig]="a.status === 'Vigente'" [class.fin]="f.finalizado(a)">{{ a.cancelled ? 'Cancelado' : a.status }}</span></div>
+          <p class="titulo-av">{{ a.title }}</p>
+          @if (dia(); as m) {
+            <div class="eyebrow">Jornada en el mapa</div>
+            <dl class="filas">
+              <div><dt>Jornada</dt><dd>{{ m.title }}</dd></div>
+              <div><dt>Horario</dt><dd>{{ m.startHour }} a {{ m.endHour }}</dd></div>
+              <div><dt>Nivel</dt><dd>{{ m.level.name }}</dd></div>
+            </dl>
+            <div class="eyebrow">Departamentos ({{ m.departments.length }})</div>
+            <div class="deps">@for (d of m.departments; track d.id) { <span>{{ f.titulo(d.name) }}</span> } @empty { <span>—</span> }</div>
+          }
+          <dl class="filas">
+            <div><dt>Inicio</dt><dd>{{ a.startDate }}</dd></div>
+            <div><dt>Fin</dt><dd>{{ a.endDate }}</dd></div>
+          </dl>
+          <a class="btn lleno" [routerLink]="['/meteorologia/avisos', a.id]"><i class="bx bx-right-arrow-alt"></i>Ver aviso completo</a>
+        </div>
+      </aside>
+    }
+  </div>
+
+  <section class="card historico" aria-label="Avisos pasados">
+    <div class="hist-h">
+      <div><span class="eyebrow">Histórico</span><h2>Avisos meteorológicos</h2></div>
+      <div class="hist-herr">
+        <select [value]="anio()" (change)="cambiarAnio(+$any($event.target).value)" aria-label="Año">
+          @for (y of anios; track y) { <option [value]="y" [selected]="y === anio()">{{ y }}</option> }
+        </select>
+        @if (paginas() > 1) {
+          <nav class="pager" aria-label="Paginación del histórico">
+            <button type="button" (click)="pagina.set(1)" [disabled]="pagina() === 1" aria-label="Primera página"><i class="bx bx-first-page"></i></button>
+            <button type="button" (click)="pagina.set(pagina() - 1)" [disabled]="pagina() === 1" aria-label="Página anterior"><i class="bx bx-chevron-left"></i></button>
+            <span><b>{{ pagina() }}</b> de {{ paginas() }}</span>
+            <button type="button" (click)="pagina.set(pagina() + 1)" [disabled]="pagina() === paginas()" aria-label="Página siguiente"><i class="bx bx-chevron-right"></i></button>
+            <button type="button" (click)="pagina.set(paginas())" [disabled]="pagina() === paginas()" aria-label="Última página"><i class="bx bx-last-page"></i></button>
+          </nav>
+        }
+      </div>
+    </div>
+    @if (historico().cargando) {
+      <p class="vacio" style="padding:14px 16px"><span class="spin"></span> Cargando avisos de {{ anio() }}…</p>
+    } @else {
+      <div class="pasados">
+        @for (a of visibles(); track a.id) {
+          <a class="pasado" [routerLink]="['/meteorologia/avisos', a.id]">
+            <span class="punto" [style.--lv-bg]="f.estilo(a.level).bg"></span>
+            <span class="txt"><b>{{ a.title }}</b><span>N.° {{ a.number }} · {{ a.startDate }} → {{ a.endDate }}</span></span>
+            <pc-nivel [nivel]="a.level" />
+          </a>
+        } @empty { <p class="vacio">Sin avisos meteorológicos en {{ anio() }}.</p> }
+      </div>
+    }
+  </section>
+</div>
