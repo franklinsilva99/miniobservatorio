@@ -84,32 +84,8 @@
         <span>Temperatura mínima y máxima (°C)</span><i class="barra-escala" [style.background]="escala"></i><span class="marcas"><small>-20</small><small>0</small><small>20</small><small>40</small></span>
       </div>
 
-      @if (ficha(); as z) {
-        <aside class="ficha-zona" aria-label="Pronóstico de la zona">
-          <div class="fz-h"><h2><i class="bx bx-map-pin"></i>{{ f.titulo(z.p.v_nom_zona) }}</h2>
-            <button type="button" class="cerrar" (click)="elegir(null)" aria-label="Cerrar"><i class="bx bx-x"></i></button></div>
-          @if (z.hoy; as h) {
-            <span class="fz-dia"><i class="bx bx-calendar"></i>{{ f.diaTitulo(h.x.d_fec_diapron) }} · {{ nombreDep(z.p.v_cod_dep) }}</span>
-            <div class="fz-temps">
-              @if (f.iconoMeteo(h.x.v_cod_icono); as src) { <img [src]="src" alt="" width="44" height="44"> }
-              <b><i class="bx bx-up-arrow-alt"></i>{{ h.max ?? '—' }}°C</b><b><i class="bx bx-down-arrow-alt"></i>{{ h.min ?? '—' }}°C</b>
-            </div>
-            <div class="fz-escala" [style.background]="z.escala">
-              @if (h.min != null) { <i [style.left.%]="f.posicion(h.min, -20, 40)" class="m-min"></i> }
-              @if (h.max != null) { <i [style.left.%]="f.posicion(h.max, -20, 40)" class="m-max"></i> }
-            </div>
-            <p class="fz-desc">{{ h.x.v_des_pron }}</p>
-          }
-          <div class="fz-prox"><span class="eyebrow">Próximos días</span><span class="rango"><b class="min">{{ z.bajo }}°</b> → <b class="max">{{ z.alto }}°</b></span></div>
-          @for (d of z.dias; track d.x.d_fec_diapron) {
-            <button type="button" class="fz-fila" [class.on]="d.x.d_fec_diapron === dia()" (click)="elegirDia(d.x.d_fec_diapron)">
-              @if (f.iconoMeteo(d.x.v_cod_icono); as src) { <img [src]="src" alt="" width="22" height="22"> }
-              <b>{{ f.diaTitulo(d.x.d_fec_diapron) }}</b><span class="num">{{ d.min ?? '—' }}° / {{ d.max ?? '—' }}°</span>
-              <span class="fz-barra">@if (d.min != null && d.max != null) {<i [style.left.%]="f.posicion(d.min, z.bajo, z.alto)" [style.width.%]="f.posicion(d.max, z.bajo, z.alto) - f.posicion(d.min, z.bajo, z.alto)" [style.background]="z.rango"></i>}</span>
-            </button>
-          }
-          <p class="nota">Publicado el {{ z.p.d_fec_pron }}. Sujeto a revisión y actualización.</p>
-        </aside>
+      @if (sel(); as p) {
+        <pc-ficha-zona [zona]="p" [dia]="dia()" [departamento]="nombreDep(p.v_cod_dep)" (cerrar)="elegir(null)" (elegirDia)="elegirDia($event)" />
       }
     </div>
   </div>

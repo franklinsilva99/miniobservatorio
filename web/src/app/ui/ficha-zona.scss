@@ -1,0 +1,29 @@
+/* Ficha flotante de la zona (a la izquierda de los controles del mapa), como el observatorio. */
+:host { position: absolute; top: 12px; right: 58px; z-index: 3; width: min(300px, calc(100% - 80px)); max-height: calc(100% - 24px); display: flex; }
+.ficha-zona { flex: 1; overflow-y: auto; display: grid; gap: 9px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 6px; box-shadow: 0 6px 18px rgb(0 0 0 / .15); }
+.fz-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.fz-h h2 { margin: 0; display: flex; gap: 6px; align-items: center; font: 800 14px/1.2 var(--font); letter-spacing: .04em; text-transform: uppercase; color: var(--ink); }
+.fz-dia { display: flex; gap: 6px; align-items: center; font-size: 12.5px; font-weight: 700; color: var(--ink); }
+.fz-temps { display: flex; align-items: center; gap: 14px; }
+.fz-temps b { display: inline-flex; align-items: center; font: 800 21px/1 var(--font); color: var(--ink); }
+.fz-escala { position: relative; height: 7px; border-radius: 4px; }
+.fz-escala i { position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%; background: #fff; transform: translate(-50%, -50%); border: 2px solid var(--c); }
+.m-min { --c: #0891b2; }
+.m-max { --c: #ea580c; }
+.fz-desc { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--ink); }
+.fz-prox { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid var(--line); }
+.rango { font-size: 12px; font-weight: 700; }
+.min { color: #0891b2; }
+.max { color: #ea580c; }
+.fz-fila { display: grid; grid-template-columns: 22px 1fr auto; grid-template-rows: auto 5px; gap: 3px 8px; align-items: center; padding: 7px 8px;
+  border: 1px solid transparent; border-radius: 4px; background: none; cursor: pointer; text-align: left; color: var(--ink); font-size: 12px; }
+.fz-fila.on { border-color: var(--nav-ink); background: color-mix(in srgb, var(--nav-ink) 6%, transparent); }
+.fz-fila img { grid-row: 1 / 3; }
+.fz-fila .num { font-weight: 700; }
+.fz-barra { grid-column: 2 / 4; position: relative; height: 5px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.fz-barra i { position: absolute; top: 0; bottom: 0; min-width: 6px; border-radius: 3px; }
+.fz-ver { display: inline-flex; align-items: center; gap: 4px; font: 800 12px/1 var(--font); letter-spacing: .04em; text-transform: uppercase; color: var(--nav-ink); text-decoration: none; }
+.nota { margin: 0; font-size: 11px; font-style: italic; color: var(--ink-muted); }
+
+@media (max-width: 760px) { :host { position: static; width: auto; max-height: none; margin: 8px; } }

@@ -26,7 +26,11 @@
 
   <!-- Mapa -->
   <section class="card mapa-ini" aria-label="Mapa nacional">
-    <pc-mapa [marcadores]="marcadores()" [poligonos]="poligonos()" etiqueta="Mapa nacional de estaciones, avisos y pronósticos" (elegir)="abrir($event)" />
+    <pc-mapa [marcadores]="marcadores()" [poligonos]="poligonos()" [seleccion]="fichaMapa() ? 'z-' + fichaMapa()!.c_cod_zona : null"
+             etiqueta="Mapa nacional de estaciones, avisos y pronósticos" (elegir)="abrir($event)" />
+    @if (fichaMapa(); as z) {
+      <pc-ficha-zona [zona]="z" [dia]="hoyMeteo()" [enlace]="true" (cerrar)="zonaMapa.set(null)" />
+    }
     <div class="capas" role="group" aria-label="Capas del mapa">
       <button type="button" [class.on]="capas().estaciones" [attr.aria-pressed]="capas().estaciones" (click)="alternar('estaciones')" title="Estaciones de monitoreo"><i class="bx bx-pulse"></i><span>Monitoreo</span></button>
       <button type="button" [class.on]="capas().avisos" [attr.aria-pressed]="capas().avisos" (click)="alternar('avisos')" title="Avisos hidrológicos"><i class="bx bx-water"></i><span>Avisos</span></button>

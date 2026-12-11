@@ -9,6 +9,7 @@ import { degradadoTemp, grados } from '../../ui/temperatura';
 import { gauge } from '../../ui/graficos';
 import { EtiquetaNivel, EtiquetaTendencia } from '../../ui/etiquetas';
 import { HtmlPipe } from '../../ui/html.pipe';
+import { FichaZona } from '../../ui/ficha-zona';
 import { Mapa } from '../../ui/mapa';
 import { NIVELES, corta, estilo, fmt, hm, leerFecha, momento, relativo, titulo } from '../../ui/util';
 
@@ -17,7 +18,7 @@ type Capa = 'estaciones' | 'avisos' | 'pronostico' | 'tiempo' | 'avisosMeteo';
 /** Inicio con la composición del observatorio, llenado con los productos de hidrología y meteorología que se publican. */
 @Component({
   selector: 'pc-inicio',
-  imports: [Mapa, RouterLink, EtiquetaNivel, EtiquetaTendencia, HtmlPipe],
+  imports: [Mapa, RouterLink, EtiquetaNivel, EtiquetaTendencia, HtmlPipe, FichaZona],
   templateUrl: './inicio.html',
   styleUrl: './inicio.scss',
 })
@@ -55,7 +56,10 @@ export class Inicio {
     const zs = this.zonas(), c = this.zonaElegida();
     return zs.find(z => z.c_cod_zona === c) ?? zs.find(z => /^LIMA/.test(z.v_nom_zona)) ?? zs[0] ?? null;
   });
-  private readonly hoyMeteo = computed(() => this.zonas()[0]?.pronostico[0]?.d_fec_diapron ?? null);
+  /** Zona tocada en el mapa: se abre su tarjeta flotante, como en el observatorio. */
+  protected readonly zonaMapa = signal<string | null>(null);
+  protected readonly fichaMapa = computed(() => this.zonas().find(z => z.c_cod_zona === this.zonaMapa()) ?? null);
+  protected readonly hoyMeteo = computed(() => this.zonas()[0]?.pronostico[0]?.d_fec_diapron ?? null);
 
   protected readonly aviso = computed(() => this.H.avisos()[0] ?? null);
   protected readonly detalle = toSignal(toObservable(this.aviso).pipe(
@@ -101,6 +105,6 @@ export class Inicio {
     if (tipo === 'e') this.router.navigate(['/hidrologia/monitoreo'], { queryParams: { estacion: valor } });
     if (tipo === 'a') this.router.navigate(['/hidrologia/avisos'], { queryParams: { aviso: valor } });
     if (tipo === 'p') this.router.navigate(['/hidrologia/pronostico'], { queryParams: { estacion: valor } });
-    if (tipo === 'z') this.router.navigate(['/meteorologia/pronostico'], { queryParams: { zona: valor } });
+    if (tipo === 'z') this.zonaMapa.set(valor);
   }
 }

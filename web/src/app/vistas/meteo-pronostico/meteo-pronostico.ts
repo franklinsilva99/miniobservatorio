@@ -3,8 +3,9 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { HidroService } from '../../core/hidro.service';
-import { DepartamentoMeteo, PronosticoMeteo, iconoMeteo } from '../../core/modelo-meteo';
+import { DepartamentoMeteo, iconoMeteo } from '../../core/modelo-meteo';
 import { marcadorMeteo, sinNulos } from '../../core/marcadores';
+import { FichaZona } from '../../ui/ficha-zona';
 import { Mapa } from '../../ui/mapa';
 import { colorTemp, degradadoTemp, grados, posicion, tintaTemp } from '../../ui/temperatura';
 import { leerIso, norm, titulo } from '../../ui/util';
@@ -23,7 +24,7 @@ const diaTitulo = (d: string) => mayuscula(diaCorto(d).replace(/\.,/, ','));
  */
 @Component({
   selector: 'pc-meteo-pronostico',
-  imports: [Mapa, RouterLink],
+  imports: [Mapa, RouterLink, FichaZona],
   templateUrl: './meteo-pronostico.html',
   styleUrls: ['../pronostico/pronostico.scss', './meteo-pronostico.scss'],
 })
@@ -73,10 +74,6 @@ export class MeteoPronostico {
   protected readonly histograma = computed(() => histograma(this.delDia().map(x => grados(x.d?.n_tem_max))));
 
   protected readonly sel = computed(() => this.todas().find(p => p.c_cod_zona === this.zona()) ?? null);
-  protected readonly ficha = computed(() => {
-    const p = this.sel();
-    return p ? ficha(p, this.dia()) : null;
-  });
 
   protected readonly marcadores = computed(() => sinNulos(this.delDia().map(({ p }) => marcadorMeteo(p, this.dia()))));
 
@@ -87,13 +84,4 @@ export class MeteoPronostico {
   elegir(codigo: string | null): void {
     this.router.navigate([], { queryParams: { zona: codigo }, replaceUrl: true });
   }
-}
-
-/** Ficha de la zona: día elegido, escala de su rango y próximos días con su barra dentro del rango de la zona. */
-function ficha(p: PronosticoMeteo, dia: string | null) {
-  const dias = p.pronostico.map(x => ({ x, min: grados(x.n_tem_min), max: grados(x.n_tem_max) }));
-  const vals = dias.flatMap(x => [x.min, x.max]).filter((v): v is number => v != null);
-  const bajo = vals.length ? Math.min(...vals) : 0, alto = vals.length ? Math.max(...vals) : 0;
-  const hoy = dias.find(x => x.x.d_fec_diapron === dia) ?? dias[0] ?? null;
-  return { p, hoy, dias, bajo, alto, escala: degradadoTemp(-20, 40), rango: degradadoTemp(bajo, alto) };
 }
