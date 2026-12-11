@@ -169,6 +169,8 @@ export class Mapa {
       img.src = m.icono;
       img.alt = '';
       img.className = 'mk-icono';
+      img.loading = 'lazy';
+      img.onerror = () => img.remove();
       el.appendChild(img);
     }
     if (m.nombre) {
