@@ -20,13 +20,15 @@
   }
 
   @if (w(); as a) {
-    <nav class="dias" role="tablist" aria-label="Días del aviso">
-      @for (m of a.maps; track m.id) {
-        <button type="button" role="tab" [class.on]="dia()?.id === m.id" [attr.aria-selected]="dia()?.id === m.id" (click)="diaElegido.set(m.mapNumber)">
-          <i [style.background]="f.estilo(m.level).bg"></i>{{ m.title }}@if (m.cancelled) {<small>Cancelado</small>} @else if (m.finished) {<small>Finalizado</small>}
-        </button>
-      }
-    </nav>
+    @if (a.maps.length === 1) {
+      <nav class="dias" role="tablist" aria-label="Días del aviso">
+        @for (m of a.maps; track m.id) {
+          <button type="button" role="tab" class="on" aria-selected="true">
+            <i [style.background]="f.estilo(m.level).bg"></i>{{ m.title }}@if (m.cancelled) {<small>Cancelado</small>} @else if (m.finished) {<small>Finalizado</small>}
+          </button>
+        }
+      </nav>
+    }
 
     <div class="av-cuerpo meteo">
       <aside class="av-izq">
@@ -76,6 +78,18 @@
 
       <div class="av-mapa">
         <pc-mapa [poligonos]="poligonos()" [departamentos]="relleno()" [encuadre]="dia()?.bbox ?? null" etiqueta="Mapa de las zonas del aviso" />
+        @if (a.maps.length > 1) {
+          <nav class="dias-min" aria-orientation="vertical" role="tablist" aria-label="Días del aviso">
+      @for (m of a.maps; track m.id) {
+        <button type="button" role="tab" [class.on]="dia()?.id === m.id" [class.apagado]="m.finished || m.cancelled"
+                [attr.aria-selected]="dia()?.id === m.id" (click)="diaElegido.set(m.mapNumber)" [style.--lv-bg]="f.estilo(m.level).bg">
+          <pc-miniatura-dia class="min" [poligonos]="miniaturas()[m.mapNumber]" />
+          <span class="txt"><b>{{ m.title }}</b><span class="niv"><i></i>{{ m.level.name }}</span>
+            <small>@if (m.cancelled) {Cancelado} @else if (m.finished) {Finalizado} @else {{{ m.startHour.replace(' horas', '') }} – {{ m.endHour.replace(' horas', '') }} h}</small></span>
+        </button>
+      }
+    </nav>
+        }
         <div class="leyenda">
           @for (l of d()?.legends ?? []; track l.code) { <span><i class="cuadro" [style.background]="l.colorBackground"></i>{{ l.name }}</span> }
         </div>

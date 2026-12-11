@@ -1,11 +1,12 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { catchError, map, of, startWith, switchMap } from 'rxjs';
+import { catchError, filter, map, merge, of, race, scan, startWith, switchMap, take, timer } from 'rxjs';
 import { HidroService } from '../../core/hidro.service';
 import { AvisoMeteoDetalle, DepartamentoAfectado, MapaAvisoMeteo, PoligonosAviso } from '../../core/modelo-meteo';
 import { EtiquetaNivel } from '../../ui/etiquetas';
 import { Mapa } from '../../ui/mapa';
+import { MiniaturaDia } from '../../ui/miniatura-dia';
 import { estilo, norm, titulo } from '../../ui/util';
 
 type Carga = { estado: 'cargando' | 'ok' | 'error'; d?: AvisoMeteoDetalle };
@@ -16,7 +17,7 @@ type Carga = { estado: 'cargando' | 'ok' | 'error'; d?: AvisoMeteoDetalle };
  */
 @Component({
   selector: 'pc-meteo-aviso',
-  imports: [RouterLink, Mapa, EtiquetaNivel],
+  imports: [RouterLink, Mapa, EtiquetaNivel, MiniaturaDia],
   templateUrl: './meteo-aviso.html',
   styleUrls: ['../aviso/aviso.scss', './meteo-aviso.scss'],
 })
@@ -51,6 +52,20 @@ export class MeteoAviso {
   protected readonly poligonos = toSignal(toObservable(this.dia).pipe(
     switchMap(m => !m ? of(null) : this.H.datos.poligonosMeteo(m.downloads.geojson).pipe(catchError(() => of(null))))),
   { initialValue: null as PoligonosAviso | null });
+
+  private readonly poligonos$ = toObservable(this.poligonos);
+  /**
+   * Polígonos de cada día para las miniaturas (solo avisos de varios días). Se piden después de que el mapa grande
+   * tiene los suyos (o a los 1.5 s), para no retrasar la página; quedan en memoria, así cambiar de día es inmediato.
+   */
+  protected readonly miniaturas = toSignal(toObservable(this.w).pipe(
+    switchMap(a => !a || a.maps.length < 2 ? of({} as Record<number, PoligonosAviso | null>) :
+      race(this.poligonos$.pipe(filter(Boolean), take(1)), timer(1500)).pipe(
+        switchMap(() => merge(...a.maps.map(m => this.H.datos.poligonosMeteo(m.downloads.geojson).pipe(
+          map(p => [m.mapNumber, p] as const), catchError(() => of([m.mapNumber, null] as const)))))),
+        scan((acc, [n, p]) => ({ ...acc, [n]: p }), {} as Record<number, PoligonosAviso | null>),
+        startWith({} as Record<number, PoligonosAviso | null>)))),
+  { initialValue: {} as Record<number, PoligonosAviso | null> });
 
   /** Departamentos del día resaltados con el color del día, como el aviso elegido en Avisos hidrológicos. */
   protected readonly relleno = computed<Record<string, string>>(() => {
