@@ -130,3 +130,27 @@ export function observaciones() {
     };
   }));
 }
+
+/* ---------- serie de una estación: lecturas horarias de PRUEBA que terminan en su última observación ---------- */
+// Ciclo diario alrededor de la última lectura, un hueco de 3 h y algunas marcas M, para ver cómo los dibuja el portal.
+export function serieSintetica(est, horas) {
+  const fin = Date.parse(est.observedAt), desde = fin - horas * 3600e3, pts = [];
+  const iso = t => new Date(t - 5 * 3600e3).toISOString().slice(0, 19) + '-05:00';
+  const t0 = est.temperature ?? 15, h0 = est.humidity ?? 70, v0 = est.windSpeed ?? 8;
+  const hora = t => new Date(t - 5 * 3600e3).getUTCHours() + new Date(t).getUTCMinutes() / 60;
+  const ciclo = t => Math.cos((hora(t) - 14) / 24 * 2 * Math.PI);
+  let k = 0;
+  for (let t = Math.ceil(desde / 3600e3) * 3600e3; t <= fin; t += 3600e3, k++) {
+    if ((fin - t) / 3600e3 >= 9 && (fin - t) / 3600e3 < 12) continue;
+    const c = ciclo(t) - ciclo(fin), dir = ((est.windDirection ?? 180) + k * 13) % 360;
+    const malo = k % 17 === 5;
+    pts.push({
+      observedAt: iso(t), temperature: +(t0 + 5 * c).toFixed(1), humidity: Math.max(5, Math.min(100, Math.round(h0 - 18 * c))),
+      precipitation: k % 9 === 3 ? +((k % 4) * .7 + .2).toFixed(1) : 0, windSpeed: +Math.max(0, v0 + 4 * Math.sin(k / 3)).toFixed(1),
+      windDirection: dir, windDirectionName: RUMBOS[Math.round(dir / 22.5) % 16],
+      quality: { temperature: malo ? 'M' : 'B', humidity: 'B', precipitation: 'B', windSpeed: 'B', windDirection: 'B' }, checks: [],
+    });
+  }
+  return { stationCode: est.stationCode, stationName: est.stationName, lat: est.lat, lon: est.lon, altitude: est.altitude,
+    from: iso(desde), to: iso(fin), points: pts };
+}

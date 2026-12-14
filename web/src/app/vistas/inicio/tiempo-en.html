@@ -32,6 +32,8 @@
           }
         </b></div>
     </div>
+    <a class="t-acerca" routerLink="/meteorologia/monitoreo/temperatura" [queryParams]="{ estacion: o.stationCode }">
+      <i class="bx bx-line-chart"></i>Ver sus últimas horas<i class="bx bx-chevron-right"></i></a>
     <button type="button" class="t-acerca" [attr.aria-expanded]="acerca()" (click)="acerca.set(!acerca())">
       <i class="bx bx-info-circle"></i>Sobre este dato<i class="bx" [class.bx-chevron-down]="!acerca()" [class.bx-chevron-up]="acerca()"></i></button>
     @if (acerca()) {

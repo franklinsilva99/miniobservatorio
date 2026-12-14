@@ -45,6 +45,7 @@ export class HidroService {
       case 'hidro-pronostico': return this.datos.pronosticos;
       case 'meteo-avisos': return this.datos.avisosMeteo;
       case 'meteo-pronostico': return this.datos.pronosticosMeteo;
+      case 'meteo-monitoreo': return this.datos.observacionesMeteo;
     }
   }
 

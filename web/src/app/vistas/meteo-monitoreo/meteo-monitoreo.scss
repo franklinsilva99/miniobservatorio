@@ -1,0 +1,74 @@
+/* Monitoreo en tiempo real como el observatorio (investigadores/tiempo/temperatura): base de páginas en styles.scss. */
+.pag-herr .seg a { display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px; border: 1px solid transparent; border-radius: 4px;
+  font: 800 12px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); text-decoration: none; }
+.pag-herr .seg a .bx { font-size: 15px; }
+.pag-herr .seg a.on { background: var(--surface); border-color: var(--nav-ink); color: var(--nav-ink); }
+.pag-herr .seg a:hover:not(.on) { color: var(--ink); }
+
+.lateral-b { flex: 1; }
+.lateral-pie { padding: 12px 14px; border-top: 1px solid var(--line); }
+.ancho { width: 100%; min-height: 38px; }
+.pt { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; border: 1px solid rgb(0 0 0 / .15); }
+
+.extremos { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 4px; }
+.extremos > div { padding: 9px 10px; display: grid; gap: 2px; min-width: 0; }
+.extremos > div + div { border-left: 1px solid var(--line); }
+.extremos > div > span { font-size: 12.5px; color: var(--ink-muted); }
+.extremos b { display: flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.extremos b small { font-size: 12px; font-weight: 500; color: var(--ink-muted); }
+.extremos .enlace { font: 500 12px/1.3 var(--font); color: var(--ink-muted); text-transform: uppercase; text-align: left;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.buscar { width: 100%; border: 1px solid var(--line); border-radius: 4px; padding: 9px 10px; background: var(--surface); color: var(--ink); font: inherit; }
+.campo { display: grid; gap: 6px; }
+.campo > span { font: 800 11.5px/1.2 var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
+.lista { display: grid; gap: 2px; }
+.item { align-items: center; }
+.item .txt b { text-transform: uppercase; }
+.val { font-size: 12.5px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+
+/* Leyenda de la escala, abajo a la derecha como el observatorio. */
+.escala { position: absolute; right: 12px; bottom: 28px; z-index: 1; display: grid; gap: 4px; width: 180px; padding: 8px 10px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 4px; font: 800 11px/1.2 var(--font); letter-spacing: .05em; text-transform: uppercase; color: var(--ink); }
+.escala small { font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-muted); }
+.escala .barra { display: block; height: 8px; border-radius: 4px; }
+.escala .marcas { display: flex; justify-content: space-between; }
+
+/* Ficha de la estación: arriba a la derecha, junto a los controles del mapa, como el observatorio. */
+.est { position: absolute; top: 12px; right: 58px; z-index: 3; width: min(400px, calc(100% - 82px)); max-height: calc(100% - 24px); overflow-y: auto;
+  display: grid; gap: 8px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  box-shadow: 0 6px 22px rgb(0 0 0 / .18); font-size: 12.5px; }
+.est-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.est-h h2 { margin: 0; display: flex; gap: 6px; align-items: center; font: 800 14px/1.25 var(--font); letter-spacing: .05em; text-transform: uppercase; color: var(--nav-ink); }
+.cod { margin-top: -6px; color: var(--ink-muted); font-weight: 600; letter-spacing: .04em; }
+.est-v { display: flex; align-items: center; gap: 6px; font-size: 24px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.est-v small { font-size: 13px; font-weight: 500; color: var(--ink-muted); }
+.est-v .flecha { font-size: 20px; color: var(--nav-ink); }
+.hora { display: flex; gap: 5px; align-items: center; }
+.marca-m { justify-self: start; padding: 3px 8px; border-radius: 3px; background: #ffedd5; color: #9a3412; font: 700 11.5px/1.3 var(--font); }
+.ubic { display: grid; gap: 4px; padding: 10px 12px; border-radius: 4px; background: var(--surface-2); color: var(--ink-muted); }
+.ubic span { display: flex; gap: 6px; align-items: center; }
+.otras { margin: 0; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 4px; }
+.otras > div { padding: 7px 10px; min-width: 0; }
+.otras > div:nth-child(even) { border-left: 1px solid var(--line); }
+.otras > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+.otras dt { font-size: 11.5px; color: var(--ink-muted); }
+.otras dd { margin: 0; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.graf-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.seg.chico button { padding: 5px 9px; font-size: 11px; }
+.graf { display: grid; gap: 2px; }
+.graf-t { display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--ink); }
+.graf-t small { font-weight: 500; color: var(--ink-muted); }
+.graf-t i { width: 12px; height: 3px; border-radius: 2px; }
+.leg-m { display: flex; align-items: center; gap: 6px; color: var(--ink-muted); }
+.leg-m i { width: 8px; height: 8px; border-radius: 50%; background: #ea580c; }
+.nota { margin: 0; font-size: 11.5px; color: var(--ink-muted); }
+.vacio { display: flex; align-items: center; gap: 8px; }
+
+@media (max-width: 760px) {
+  /* Celular: mapa arriba y panel debajo (las pestañas Resumen, Estaciones y Mapa son del panel, como el observatorio). */
+  .pag-cuerpo.mm .mapa-zona { display: block; order: -1; min-height: 460px; }
+  .pag-herr .seg { flex-wrap: wrap; }
+  .est { left: 8px; right: 52px; width: auto; top: 8px; max-height: calc(100% - 16px); }
+  .escala { bottom: 22px; width: 150px; }
+}

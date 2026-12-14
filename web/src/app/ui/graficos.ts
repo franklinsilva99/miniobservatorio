@@ -3,7 +3,9 @@
 import { NIVELES, fmt } from './util';
 
 /** rot: escribe el valor sobre cada punto (pronóstico del observatorio). */
-export interface SerieSvg { v: (number | null)[]; c: string; w?: number; dash?: boolean; pts?: boolean; hueco?: number; rot?: boolean; }
+export interface SerieSvg { v: (number | null)[]; c: string; w?: number; dash?: boolean; pts?: boolean; hueco?: number; rot?: boolean;
+  /** Barras desde cero (lluvia) en lugar de línea; su ancho es `hueco` posiciones. */
+  barras?: boolean; }
 export interface Umbral { v: number; c: string; l: string; }
 /** Escalas del gráfico en unidades del viewBox, para ubicar encima un recuadro flotante (ver hidrograma-aviso). */
 export interface Medidas { W: number; H: number; X: (i: number) => number; Y: (v: number) => number; top: number; bottom: number; }
@@ -14,10 +16,10 @@ export interface Franja { de: number | null; a: number | null; c: string; }
  * Gráfico de líneas con umbrales, banda (mínimo–máximo) y línea vertical de corte (hoy).
  * xl: etiquetas del eje X [índice, texto]; incluir: valores que el eje debe abarcar (umbrales).
  */
-export function chart({ ser, thr = [], band = null, corte = null, xl = [], w = 640, h = 230, aria = "", incluir = [], dec = 2, franjas = [], ytit = '', medir }:
+export function chart({ ser, thr = [], band = null, corte = null, xl = [], w = 640, h = 230, aria = "", incluir = [], dec = 2, franjas = [], ytit = '', medir, piso = null, techo = null }:
   { ser: SerieSvg[]; thr?: Umbral[]; band?: ([number, number] | null)[] | null; corte?: number | null; xl?: [number, string][];
     w?: number; h?: number; aria?: string; incluir?: (number | null)[]; dec?: number; franjas?: Franja[]; ytit?: string;
-    medir?: (m: Medidas) => void }): string {
+    medir?: (m: Medidas) => void; piso?: number | null; techo?: number | null }): string {
   const W = w, H = h, P = { l: ytit ? 62 : 54, r: 14, t: 14, b: 26 };
   const n = Math.max(2, ...ser.map(s => s.v.length));
   const all: number[] = [];
@@ -28,6 +30,9 @@ export function chart({ ser, thr = [], band = null, corte = null, xl = [], w = 6
   if (!all.length) return `<p class="vacio">Sin datos para graficar.</p>`;
   let mn = Math.min(...all), mx = Math.max(...all);
   const pad = (mx - mn) * .12 || 1; mn -= pad; mx += pad;
+  /* Límites físicos del eje (humedad de 0 a 100, lluvia y viento desde 0). */
+  if (piso != null) mn = Math.max(mn, piso);
+  if (techo != null) mx = Math.min(mx, techo);
   const X = (i: number) => P.l + i * (W - P.l - P.r) / (n - 1), Y = (v: number) => P.t + (mx - v) * (H - P.t - P.b) / (mx - mn);
   medir?.({ W, H, X, Y, top: P.t, bottom: H - P.b });
   let g = '';
@@ -49,6 +54,11 @@ export function chart({ ser, thr = [], band = null, corte = null, xl = [], w = 6
   });
   if (corte != null) g += `<line x1="${X(corte)}" x2="${X(corte)}" y1="${P.t}" y2="${H - P.b}" class="g-corte"/>`;
   ser.forEach(s => {
+    if (s.barras) {
+      const a = Math.max(1.5, (W - P.l - P.r) / (n - 1) * (s.hueco || 1) * .8), y0 = Y(Math.max(mn, 0));
+      s.v.forEach((v, i) => { if (v != null && v > 0) g += `<rect x="${(X(i) - a / 2).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${a.toFixed(1)}" height="${Math.max(.5, y0 - Y(v)).toFixed(1)}" fill="${s.c}"/>`; });
+      return;
+    }
     /* hueco: hasta cuántas posiciones se unen dos datos; un dato aislado se marca con un punto. */
     const hueco = s.hueco || 1, idx = s.v.map((v, i) => v == null ? -1 : i).filter(i => i >= 0);
     let d = ''; const solo: number[] = [];

@@ -130,4 +130,37 @@ export interface ObservacionMeteo {
   /** grados */
   windDirection: number | null;
   windDirectionName: string | null;
+  /** Suma de la lluvia válida de las últimas 24 h (mm). */
+  precipitation24h?: number | null;
+  /** Marca de SIREDA por variable (B, M o null); su significado aún no está confirmado: no se filtra. */
+  quality?: CalidadMeteo;
+  /** Controles simples que anularon algún valor, p. ej. «salto:temperature». */
+  checks?: string[];
+}
+
+export type VariableObs = 'temperature' | 'humidity' | 'precipitation' | 'windSpeed' | 'windDirection';
+export type CalidadMeteo = Partial<Record<VariableObs, string | null>>;
+
+/** Lectura de la serie de una estación (GET /observations/stations/{código}/series?hours=). */
+export interface PuntoObservacion {
+  observedAt: string;
+  temperature: number | null;
+  humidity: number | null;
+  precipitation: number | null;
+  windSpeed: number | null;
+  windDirection: number | null;
+  windDirectionName: string | null;
+  quality?: CalidadMeteo;
+  checks?: string[];
+}
+
+export interface SerieObservacion {
+  stationCode: string;
+  stationName: string;
+  lat: number;
+  lon: number;
+  altitude: number | null;
+  from: string;
+  to: string;
+  points: PuntoObservacion[];
 }

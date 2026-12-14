@@ -48,6 +48,10 @@ export class Mapa {
   readonly local = input(false);
   /** Muestra el botón «Mi ubicación» (si el navegador puede responder: HTTPS o localhost). */
   readonly ubicable = input(false);
+  /** Junta los marcadores cercanos en un círculo con «+» (como el monitoreo en tiempo real del observatorio); al tocarlo se acerca. */
+  readonly agrupar = input(false);
+  /** Lleva el mapa a este rectángulo [oeste, sur, este, norte] cada vez que cambia (p. ej. «Ir a un departamento»). */
+  readonly ir = input<[number, number, number, number] | null>(null);
   readonly elegir = output<string>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -74,6 +78,12 @@ export class Mapa {
     effect(() => this.enfocar(this.seleccion()));
     effect(() => { if (this.encuadre() && !this.tocado) this.encuadrar(); });
     effect(() => this.seguirFoco(this.foco(), this.ubicacion.pedido()));
+    effect(() => {
+      const caja = this.ir();
+      if (!caja || !this.mapa) return;
+      this.tocado = true;
+      this.mapa.fitBounds(caja, { padding: 40, maxZoom: 11, duration: 900 });
+    });
     effect(() => {
       const oscuro = this.tema.oscuro();
       if (this.mapa && this.deps) this.mapa.setStyle(estiloMapa(oscuro, this.base, this.deps));
@@ -107,7 +117,10 @@ export class Mapa {
       this.dibujarPoligonos(this.poligonos());
       this.centrosPoblados();
     });
-    mapa.on('zoomend', () => this.centrosPoblados());
+    mapa.on('zoomend', () => {
+      this.centrosPoblados();
+      if (this.agrupar()) this.pintar(this.marcadores(), this.seleccion(), this.valores());
+    });
     mapa.on('styleimagemissing', e => {
       if (e.id !== IMAGEN_CAJA || mapa.hasImage(IMAGEN_CAJA)) return;
       const { imagen, opciones } = imagenCaja(this.tema.oscuro());
@@ -177,9 +190,54 @@ export class Mapa {
   private pintar(ms: Marcador[], sel: string | null, valores: boolean): void {
     if (!this.mapa || !this.gl) return;
     this.puestos.forEach(m => m.remove());
-    const orden = [...ms].sort((a, b) => (a.id === sel ? 1 : 0) - (b.id === sel ? 1 : 0));
-    this.puestos = orden.map(m => new this.gl!.Marker({ element: this.elemento(m, m.id === sel, valores) })
-      .setLngLat([m.lon, m.lat]).addTo(this.mapa!));
+    const { sueltos, grupos } = this.agrupar() ? this.grupos(ms, sel) : { sueltos: ms, grupos: [] };
+    const orden = [...sueltos].sort((a, b) => (a.id === sel ? 1 : 0) - (b.id === sel ? 1 : 0));
+    this.puestos = [
+      ...grupos.map(g => new this.gl!.Marker({ element: this.elementoGrupo(g) }).setLngLat([g.lon, g.lat]).addTo(this.mapa!)),
+      ...orden.map(m => new this.gl!.Marker({ element: this.elemento(m, m.id === sel, valores) }).setLngLat([m.lon, m.lat]).addTo(this.mapa!)),
+    ];
+  }
+
+  /**
+   * Agrupa por celdas de unos 70 px del mapa en el zoom actual (no cambian al desplazarse, solo al acercar).
+   * Desde el zoom 9 todo va suelto; el elegido nunca se agrupa.
+   */
+  private grupos(ms: Marcador[], sel: string | null): { sueltos: Marcador[]; grupos: Grupo[] } {
+    const z = this.mapa!.getZoom();
+    if (z >= 9) return { sueltos: ms, grupos: [] };
+    const escala = 512 * 2 ** z, celda = 70, celdas = new Map<string, Marcador[]>();
+    for (const m of ms) {
+      if (m.id === sel) continue;
+      const x = (m.lon + 180) / 360 * escala;
+      const s = Math.sin(m.lat * Math.PI / 180), y = (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * escala;
+      const k = `${Math.floor(x / celda)}:${Math.floor(y / celda)}`;
+      celdas.set(k, [...(celdas.get(k) ?? []), m]);
+    }
+    const sueltos = ms.filter(m => m.id === sel), grupos: Grupo[] = [];
+    for (const l of celdas.values()) {
+      if (l.length === 1) { sueltos.push(l[0]); continue; }
+      grupos.push({ n: l.length, lat: l.reduce((a, m) => a + m.lat, 0) / l.length, lon: l.reduce((a, m) => a + m.lon, 0) / l.length,
+        caja: [Math.min(...l.map(m => m.lon)), Math.min(...l.map(m => m.lat)), Math.max(...l.map(m => m.lon)), Math.max(...l.map(m => m.lat))] });
+    }
+    return { sueltos, grupos };
+  }
+
+  private elementoGrupo(g: Grupo): HTMLElement {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'mk-grupo';
+    const lado = Math.round(28 + Math.min(20, Math.log2(g.n) * 4));
+    el.style.width = el.style.height = `${lado}px`;
+    el.title = el.ariaLabel = `${g.n} estaciones: acercar`;
+    el.innerHTML = '<i class="bx bx-plus" aria-hidden="true"></i>';
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      this.tocado = true;
+      const [o, s, este, n] = g.caja, z = this.mapa!.getZoom();
+      if (este - o < 1e-3 && n - s < 1e-3) this.mapa!.easeTo({ center: [g.lon, g.lat], zoom: z + 2 });
+      else this.mapa!.fitBounds(g.caja, { padding: 80, maxZoom: Math.max(z + 2, 9) });
+    });
+    return el;
   }
 
   private elemento(m: Marcador, elegido: boolean, valores: boolean): HTMLElement {
@@ -270,6 +328,8 @@ export class Mapa {
     this.mapa.setPaintProperty('dep-resalte', 'line-color', color);
   }
 }
+
+interface Grupo { n: number; lat: number; lon: number; caja: [number, number, number, number]; }
 
 /** Punto en polígono (par-impar) con agujeros: el primer anillo es el borde, los demás son huecos. */
 function dentro(anillos: Position[][], p: Punto): boolean {

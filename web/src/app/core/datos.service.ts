@@ -5,7 +5,7 @@ import { CONFIG } from './config';
 import {
   AvisoDetalle, AvisoPublico, Escala, EstacionPublica, HidrogramaPublico, PronosticoPublico, Respuesta, SeriePronostico, Variable,
 } from './modelo';
-import { AvisoMeteo, AvisoMeteoDetalle, DepartamentoMeteo, PoligonosAviso, PronosticoMeteo, ObservacionMeteo } from './modelo-meteo';
+import { AvisoMeteo, AvisoMeteoDetalle, DepartamentoMeteo, PoligonosAviso, PronosticoMeteo, ObservacionMeteo, SerieObservacion } from './modelo-meteo';
 
 /** API pública de meteorología, bajo /api del mismo dominio (nginx la envía al sistema de pronóstico). */
 const METEO = '/v1/public';
@@ -127,6 +127,11 @@ export class DatosService {
     return this.recordar(ruta, this.http.get<PoligonosAviso>(ruta).pipe(timeout(CONFIG.timeoutMs), map(fc => ({
       ...fc, features: fc.features.map(f => ({ ...f, properties: { ...f.properties, n: nivelPoligono(f.properties?.['nivel']) } })),
     }))));
+  }
+
+  /** Lecturas de una estación automática en las últimas `horas` (1 a 72), del más antiguo al más reciente, sin rellenar huecos. */
+  serieObservacion(codigo: string, horas: number): Observable<SerieObservacion> {
+    return this.recordar(`${METEO}/observations/stations/${encodeURIComponent(codigo)}/series?hours=${horas}`);
   }
 
   /** Consultas bajo demanda: una sola petición por ruta hasta el siguiente refresco. */

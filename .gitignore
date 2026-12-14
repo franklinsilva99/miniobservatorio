@@ -29,4 +29,4 @@ web/.angular/
 web/public/mapa/*.pmtiles
 
 # Ejemplo real de observaciones (datos de estaciones): solo local
-web/tools/meteo-ejemplos/observations-latest.json
+web/tools/meteo-ejemplos/observations-*.json

@@ -40,3 +40,10 @@
     border: 1px solid rgb(0 0 0 / .25); border-radius: 3px; overflow: hidden; box-shadow: 0 1px 2px rgb(0 0 0 / .2); }
   .mk-fichas b { padding: 2px 5px; font: 800 11px/1.1 var(--font); white-space: nowrap; }
 }
+:host ::ng-deep {
+  /* Grupo de estaciones (monitoreo en tiempo real): círculo oscuro con «+», más grande cuantas más estaciones junta. */
+  .mk-grupo { display: grid; place-items: center; padding: 0; border-radius: 50%; border: 3px solid rgb(255 255 255 / .85); background: #1f2937;
+    color: #ffffff; font-size: 20px; cursor: pointer; box-shadow: 0 1px 4px rgb(0 0 0 / .4); }
+  .mk-grupo:hover { background: #111827; z-index: 3 !important; }
+  .mk-meteo.sel .mk-fichas { outline: 2px solid var(--nav-ink); }
+}

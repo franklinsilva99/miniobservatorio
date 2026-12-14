@@ -1,0 +1,163 @@
+<div class="pag">
+  <header class="card pag-h">
+    <a class="volver" routerLink="/" aria-label="Volver al inicio"><i class="bx bx-chevron-left"></i></a>
+    <div class="pag-titulo"><span class="eyebrow">Monitoreo en tiempo real</span><h1>{{ v().nombre }} a nivel nacional
+        <pc-acerca enlace="Acerca de estos datos" titulo="Acerca del monitoreo meteorológico">
+          <p>Muestra la <b>última lectura</b> de las estaciones meteorológicas automáticas del SENAMHI (SIREDA) de las últimas 3 horas.</p>
+          <p>Es <b>dato preliminar</b>: llega crudo, sin validar. Los valores fuera de los límites de cada estación y los que no pasan
+            controles simples (salto brusco o sensor pegado) se omiten.</p>
+          <p>SIREDA marca cada valor con <b>B</b> o <b>M</b>; su significado aún no está confirmado, por eso se muestran sin filtrar
+            y la marca <b>M</b> va resaltada en la ficha y en los gráficos.</p>
+          <p>La ficha de cada estación trae sus gráficos de las últimas 6, 24 o 72 horas; los huecos sin datos no se rellenan.</p>
+          <p class="muted">Portal de contingencia: canal alterno de difusión. Información en tiempo casi real, sujeta a revisión y validación.</p>
+        </pc-acerca></h1></div>
+    <div class="pag-herr">
+      <nav class="seg" aria-label="Variable">
+        @for (x of VARIABLES; track x.clave) {
+          <a [routerLink]="'/meteorologia/monitoreo/' + x.clave" queryParamsHandling="preserve" [class.on]="x.clave === v().clave"
+             [attr.aria-current]="x.clave === v().clave ? 'page' : null"><i class="bx" [class]="x.icono"></i>{{ x.clave === 'precipitacion' ? 'Lluvia' : x.corto === 'Velocidad del viento' ? 'Viento' : x.corto }}</a>
+        }
+      </nav>
+      <span class="dato"><b>{{ conValor().length }}</b> estaciones</span>
+    </div>
+  </header>
+
+  <div class="pag-cuerpo mm">
+    <aside class="lateral">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" [class.on]="pestana() === 'resumen'" [attr.aria-selected]="pestana() === 'resumen'" (click)="pestana.set('resumen')">Resumen</button>
+        <button type="button" role="tab" [class.on]="pestana() === 'estaciones'" [attr.aria-selected]="pestana() === 'estaciones'" (click)="pestana.set('estaciones')">Estaciones</button>
+        <button type="button" role="tab" [class.on]="pestana() === 'mapa'" [attr.aria-selected]="pestana() === 'mapa'" (click)="pestana.set('mapa')">Mapa</button>
+      </div>
+      <div class="lateral-b">
+        @switch (pestana()) {
+          @case ('resumen') {
+            <div class="extremos">
+              <div><span>Mínima</span>
+                @if (minima(); as o) {
+                  <b><i class="pt" [style.background]="v().color($any(o)[v().campo])"></i>{{ f.fmt($any(o)[v().campo], v().decimales) }}<small>{{ v().unidadEje }}</small></b>
+                  <button type="button" class="enlace" (click)="elegir(o.stationCode)">{{ o.stationName }}</button>
+                } @else { <b>—</b> }</div>
+              <div><span>Máxima</span>
+                @if (maxima(); as o) {
+                  <b><i class="pt" [style.background]="v().color($any(o)[v().campo])"></i>{{ f.fmt($any(o)[v().campo], v().decimales) }}<small>{{ v().unidadEje }}</small></b>
+                  <button type="button" class="enlace" (click)="elegir(o.stationCode)">{{ o.stationName }}</button>
+                } @else { <b>—</b> }</div>
+            </div>
+            <div class="eyebrow">Estaciones por intervalo ({{ v().unidadEje }})</div>
+            <div [innerHTML]="histograma() | html"></div>
+            <div class="eyebrow">{{ v().corto }} ({{ v().unidadEje }}) frente a altitud (m)</div>
+            <div [innerHTML]="dispersion() | html"></div>
+          }
+          @case ('estaciones') {
+            <input type="search" class="buscar" placeholder="Buscar estación, código o departamento…" aria-label="Buscar estación"
+                   [value]="busqueda()" (input)="busqueda.set($any($event.target).value)">
+            @if (busqueda().trim()) {
+              <div class="lista">
+                @for (o of lista(); track o.stationCode) { <ng-container *ngTemplateOutlet="fila; context: { $implicit: o }" /> }
+                @empty { <p class="vacio">Ninguna estación coincide con la búsqueda.</p> }
+              </div>
+            } @else {
+              <div class="eyebrow">{{ v().altos }}</div>
+              <div class="lista">@for (o of altas(); track o.stationCode) { <ng-container *ngTemplateOutlet="fila; context: { $implicit: o }" /> }</div>
+              @if (v().bajos) {
+                <div class="eyebrow">{{ v().bajos }}</div>
+                <div class="lista">@for (o of bajas(); track o.stationCode) { <ng-container *ngTemplateOutlet="fila; context: { $implicit: o }" /> }</div>
+              }
+            }
+          }
+          @case ('mapa') {
+            <div class="eyebrow">Ir a una ubicación</div>
+            <label class="campo"><span>Departamento</span>
+              <select class="buscar" [value]="departamento()" (change)="irDepartamento($any($event.target).value)">
+                <option value="">Todos los departamentos</option>
+                @for (d of departamentos(); track d) { <option [value]="d" [selected]="d === departamento()">{{ f.titulo(d) }}</option> }
+              </select></label>
+            @if (u.puedeUbicar) {
+              <button type="button" class="btn" (click)="departamento.set(''); u.ubicar()"><i class="bx bx-current-location"></i>Usar mi ubicación</button>
+            }
+          }
+        }
+      </div>
+      <div class="lateral-pie">
+        <button type="button" class="btn btn--primario ancho" (click)="datos.refrescar()" [disabled]="datos.actualizando()">
+          <i class="bx bx-refresh" [class.bx-spin]="datos.actualizando()"></i>Actualizar lecturas</button>
+      </div>
+    </aside>
+
+    <div class="mapa-zona">
+      <pc-mapa [marcadores]="marcadores()" [seleccion]="sel() ? 'o-' + sel()!.stationCode : null" [agrupar]="true" [ir]="ir()"
+               [local]="true" [ubicable]="true" [etiqueta]="'Mapa de ' + v().nombre.toLowerCase() + ' en las estaciones automáticas'" (elegir)="elegirMarcador($event)" />
+      <div class="flotante">
+        <h3>{{ v().clave === 'viento' ? 'Velocidad del viento' : v().nombre }}</h3>
+        <span class="muted">{{ conValor().length }} estaciones automáticas · última lectura {{ lectura(ultimaLectura()).slice(11, 16) }} h</span>
+      </div>
+      <div class="escala" aria-hidden="true">
+        <span>{{ v().leyenda.titulo }} <small>{{ v().unidadEje }}</small></span>
+        <i class="barra" [style.background]="v().leyenda.degradado"></i>
+        <span class="marcas">@for (m of v().leyenda.marcas; track m) { <small>{{ m }}</small> }</span>
+      </div>
+
+      @if (sel(); as o) {
+        <section class="est" aria-labelledby="est-t">
+          <div class="est-h">
+            <h2 id="est-t"><i class="bx bx-broadcast"></i>Estación {{ o.stationName }}</h2>
+            <button type="button" class="cerrar" (click)="elegir(null)" aria-label="Cerrar ficha"><i class="bx bx-x"></i></button>
+          </div>
+          <span class="cod">{{ o.stationCode }}</span>
+          @let x = $any(o)[v().campo];
+          <div class="est-v"><i class="pt" [style.background]="v().color(x)"></i>
+            @if (v().clave === 'viento' && o.windDirection != null) { <span class="flecha">{{ f.flechaViento(o.windDirection) }}</span> }
+            {{ f.fmt(x, v().decimales) }}<small>{{ v().unidadEje }}</small></div>
+          @let c = calidad(o);
+          @if (c.marca === 'M') { <span class="marca-m">Marca M de SIREDA · sin confirmar</span> }
+          @if (c.controles.length) { <span class="marca-m">Valor omitido por {{ c.controles.join(' y ') }}</span> }
+          <span class="muted hora"><i class="bx bx-time-five"></i>Última lectura: {{ lectura(o.observedAt) }}</span>
+
+          <div class="ubic">
+            <div class="eyebrow">Ubicación</div>
+            <span><i class="bx bx-map"></i>{{ dep(o) ? f.titulo(dep(o)) : 'Perú' }}</span>
+            <span><i class="bx bx-current-location"></i>{{ f.fmt(o.lat, 4) }}°, {{ f.fmt(o.lon, 4) }}°</span>
+            @if (o.altitude != null) { <span><i class="bx bx-trending-up"></i>Altitud: {{ f.fmt(o.altitude, 0) }} m s. n. m.</span> }
+          </div>
+
+          <dl class="otras">
+            <div><dt>Temperatura</dt><dd>{{ f.fmt(o.temperature, 1) }} °C</dd></div>
+            <div><dt>Máx. / mín. hoy</dt><dd>{{ f.fmt(o.maxTemperatureToday, 1) }} / {{ f.fmt(o.minTemperatureToday, 1) }} °C</dd></div>
+            <div><dt>Humedad</dt><dd>{{ f.fmt(o.humidity, 0) }} %</dd></div>
+            <div><dt>Lluvia (1 h)</dt><dd>{{ f.fmt(o.precipitation, 1) }} mm</dd></div>
+            @if (o.precipitation24h !== undefined) { <div><dt>Lluvia 24 h</dt><dd>{{ f.fmt(o.precipitation24h, 1) }} mm</dd></div> }
+            <div><dt>Viento</dt><dd>{{ f.fmt(o.windSpeed, 1) }} km/h{{ o.windDirectionName ? ' · ' + o.windDirectionName : '' }}</dd></div>
+          </dl>
+
+          <div class="graf-h"><span class="eyebrow">Últimas horas</span>
+            <div class="seg chico">@for (h of HORAS; track h) { <button type="button" [class.on]="horas() === h" (click)="horas.set(h)">{{ h }} h</button> }</div>
+          </div>
+          @switch (estadoSerie()) {
+            @case ('cargando') { <p class="vacio"><span class="spin"></span> Cargando lecturas…</p> }
+            @case ('error') { <p class="vacio">No se pudieron obtener las lecturas; intente en unos minutos.</p> }
+            @case ('ok') {
+              @for (g of graficos(); track g.campo) {
+                <div class="graf">
+                  <span class="graf-t"><i [style.background]="g.color"></i>{{ g.nombre }} <small>({{ g.unidad }})</small></span>
+                  @if (g.vacio) { <p class="vacio">Sin lecturas válidas.</p> }
+                  @else { <pc-grafico-flotante [svg]="g.svg" [medidas]="g.medidas" [puntos]="g.puntos" /> }
+                </div>
+              }
+              @if (hayMalos()) { <span class="leg-m"><i></i>Lectura con marca M de SIREDA (sin confirmar)</span> }
+              <p class="nota">Dato preliminar, sin validar. Los huecos son horas sin lectura válida.</p>
+            }
+          }
+        </section>
+      }
+    </div>
+  </div>
+</div>
+
+<ng-template #fila let-o>
+  <button type="button" class="item" [class.on]="sel()?.stationCode === o.stationCode" (click)="elegir(o.stationCode)">
+    <i class="pt" [style.background]="v().color($any(o)[v().campo])"></i>
+    <span class="txt"><b>{{ o.stationName }}</b><span>{{ dep(o) ? f.titulo(dep(o)) : o.stationCode }}</span></span>
+    <span class="val num">{{ f.textoValor(o, v()) }}</span>
+  </button>
+</ng-template>

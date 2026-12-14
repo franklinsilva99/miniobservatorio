@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { UbicacionService } from '../../core/ubicacion.service';
 
 /** Más viejo que esto, ya no se presenta como «Ahora». */
@@ -16,7 +17,7 @@ const RUMBO: Record<string, string> = {
  */
 @Component({
   selector: 'pc-tiempo-en',
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, RouterLink],
   templateUrl: './tiempo-en.html',
   styleUrl: './tiempo-en.scss',
 })
