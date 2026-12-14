@@ -1,14 +1,14 @@
 // API pública de meteorología simulada para desarrollar el portal sin el sistema de pronóstico.
 // Por defecto sirve las respuestas reales de ejemplo (tools/meteo-ejemplos, entregadas por el equipo de meteorología).
 // Con --demo sirve datos de PRUEBA con más volumen (tools/meteo-demo.mjs): ~36 zonas, 3 avisos y 36 estaciones.
-// Uso: node tools/meteo-mock.mjs [puerto=8099] [--demo]  (proxy.conf.json envía /api/v1/public aquí).
+// Uso: node tools/meteo-mock.mjs [puerto=8088] [--demo]  (proxy.conf.json envía /api/v1/public aquí; en lugar del sistema de meteorología, no a la vez).
 import { createServer } from 'node:http';
 import { existsSync, readFileSync } from 'node:fs';
 import * as demo from './meteo-demo.mjs';
 
 const args = process.argv.slice(2);
 const conDemo = args.includes('--demo');
-const puerto = Number(args.find(a => /^\d+$/.test(a)) ?? 8099);
+const puerto = Number(args.find(a => /^\d+$/.test(a)) ?? 8088);
 const dir = new URL('./meteo-ejemplos/', import.meta.url);
 const ejemplo = archivo => () => readFileSync(new URL(archivo, dir));
 const json = f => () => JSON.stringify(f());

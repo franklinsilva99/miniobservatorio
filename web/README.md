@@ -18,7 +18,7 @@ npx ng serve            # http://localhost:4202, /api → http://localhost:8097 
 npx ng build            # dist/web/browser
 ```
 
-Requiere `phisis-publico` levantado (puerto 8097). Meteorología (`/api/v1/public`) va al puerto 8099: sin su sistema,
+Requiere `phisis-publico` levantado (puerto 8097). Meteorología (`/api/v1/public`) va al puerto 8088 (su sistema de pronóstico); sin él,
 `node tools/meteo-mock.mjs` sirve las respuestas de ejemplo de `tools/meteo-ejemplos` (entregadas por su equipo);
 con `--demo`, datos de PRUEBA con más volumen (`tools/meteo-demo.mjs`: 36 zonas y 3 avisos con polígonos por departamento).
 

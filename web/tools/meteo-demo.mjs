@@ -1,5 +1,5 @@
 // Datos de PRUEBA de meteorología (no son del sistema de pronóstico): ~30 zonas con 3 días y 3 avisos cuyos polígonos
-// son departamentos completos. Sirven para ver el portal con volumen parecido al real. Uso: node tools/meteo-mock.mjs 8099 --demo
+// son departamentos completos. Sirven para ver el portal con volumen parecido al real. Uso: node tools/meteo-mock.mjs 8088 --demo
 import { readFileSync } from 'node:fs';
 
 const deps = JSON.parse(readFileSync(new URL('../public/geo/departamentos.geojson', import.meta.url), 'utf8')).features;
