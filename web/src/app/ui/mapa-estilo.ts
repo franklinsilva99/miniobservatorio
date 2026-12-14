@@ -8,6 +8,27 @@ import { capaNombresDepartamentos, puntosDepartamentos } from './mapa-textos';
 
 /** Encuadre del Perú [oeste, sur, este, norte]. */
 export const PERU: [number, number, number, number] = [-81.4, -18.4, -68.6, 0.1];
+/** Desde esta fracción del rectángulo del Perú, el aviso se ve con todo el país (como el observatorio). */
+const CASI_TODO_EL_PERU = 0.5;
+
+/** Rectángulo de los polígonos; si cubren casi todo el país, el del Perú. Sin geometría, null. */
+export function cajaAviso(fc: FeatureCollection): [number, number, number, number] | null {
+  let o = 180, s = 90, e = -180, n = -90;
+  const recorrer = (c: unknown): void => {
+    if (Array.isArray(c) && typeof c[0] === 'number') {
+      const [x, y] = c as number[];
+      o = Math.min(o, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y);
+    } else if (Array.isArray(c)) c.forEach(recorrer);
+  };
+  for (const f of fc.features) if (f.geometry && 'coordinates' in f.geometry) recorrer(f.geometry.coordinates);
+  if (o > e) return null;
+  const [po, ps, pe, pn] = PERU;
+  return (e - o) * (n - s) >= CASI_TODO_EL_PERU * (pe - po) * (pn - ps) ? PERU : [o, s, e, n];
+}
+
+/** Color de relleno de los polígonos de un aviso por su nivel (propiedad «n»), como en el mapa. */
+export const COLOR_NIVEL_AVISO: Record<number, string> = { 1: '#22c55e', 2: '#ffff00', 3: '#ffa500', 4: '#ff0000' };
+
 /** Hasta dónde se puede mover el mapa: el recorte de contexto (Sudamérica y el Pacífico). */
 export const LIMITES: [[number, number], [number, number]] = [[-130, -50], [-20, 25]];
 /** Detalle del Perú y alrededores (zoom 0–11) y contexto regional liviano (zoom 0–6) para pantallas anchas. */

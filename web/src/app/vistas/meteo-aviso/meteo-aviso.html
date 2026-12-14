@@ -10,6 +10,8 @@
         <span class="dato">Emitido <b>{{ a.emissionDate }}</b></span>
         <span class="estado-av" [class.fin]="a.status === 'Finalizado' || a.cancelled">{{ a.cancelled ? 'Aviso cancelado' : a.status }}</span>
         <pc-nivel [nivel]="a.level" class="grande" />
+        <button type="button" class="btn" (click)="descargarReporte()" [disabled]="generando() || !dia()" [attr.title]="'Reporte en PDF del ' + (dia()?.title ?? 'día')">
+          @if (generando()) {<span class="spin"></span>Generando…} @else {<i class="bx bx-download"></i>Descargar reporte}</button>
       </div>
     }
   </header>

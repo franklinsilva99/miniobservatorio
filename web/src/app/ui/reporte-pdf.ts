@@ -61,7 +61,7 @@ export const seccion = (n: number, titulo: string): Content => ({
 
 /** Tabla de dos columnas (dato · valor) del resumen y de la procedencia. */
 export const datos = (filas: FilaDato[]): Content => ({
-  table: { widths: ['32%', '*'], body: filas.map(f => [{ text: f.t, bold: true, fillColor: '#f8fafc' }, f.v]) },
+  table: { dontBreakRows: true, widths: ['32%', '*'], body: filas.map(f => [{ text: f.t, bold: true, fillColor: '#f8fafc' }, f.v]) },
   layout: rejilla(5, 4),
 });
 
@@ -162,7 +162,7 @@ function cabecera(r: Reporte, logos: Logos): Content[] {
       table: { widths: ['auto', '*', 'auto'], body: [[
         { text: r.banda.toUpperCase(), bold: true, fontSize: 10.5 },
         { text: `Emitido: ${r.emitido}`, color: SUAVE, margin: [8, 1, 0, 0] },
-        e ? { text: e.texto.toUpperCase(), bold: true, color: e.tx, fillColor: e.bg, margin: [6, 1, 6, 1] } : { text: '' },
+        e ? { text: e.texto.toUpperCase(), bold: true, noWrap: true, color: e.tx, fillColor: e.bg, margin: [6, 1, 6, 1] } : { text: '' },
       ]] },
       layout: { hLineWidth: () => 0, vLineWidth: () => 0, paddingLeft: (i: number) => i === 0 ? 10 : 4, paddingRight: (i: number) => i === 2 ? 10 : 4,
         paddingTop: () => 8, paddingBottom: () => 8, fillColor: () => '#f1f5f9' },

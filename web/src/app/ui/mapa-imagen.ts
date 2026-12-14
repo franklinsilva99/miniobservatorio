@@ -1,9 +1,10 @@
 /* Imágenes de mapa para los reportes PDF: fondo del mapa (sin marcadores) y, encima, marcadores, norte y escala gráfica.
    El fondo del Perú es una imagen fija del portal (tools/mapa-reporte.mjs), así que el reporte nacional sale al instante;
    el de un aviso se dibuja fuera de la pantalla al abrir su página y se guarda para cuando se pida el reporte. */
+import type { FeatureCollection, Position } from 'geojson';
 import type { Map as MapaGl } from 'maplibre-gl';
 import type { Marcador } from './mapa';
-import { cargarMapa, estiloMapa } from './mapa-estilo';
+import { cajaAviso, cargarMapa, COLOR_NIVEL_AVISO, estiloMapa, PERU } from './mapa-estilo';
 import { MAPA_PERU } from './mapa-peru';
 import { agregarCentrosPoblados, IMAGEN_CAJA, imagenCaja } from './mapa-textos';
 
@@ -83,9 +84,25 @@ function fuentesCargadas(mapa: MapaGl): boolean {
   }
 }
 
+const fondoPeru = (): FondoMapa => ({ ...MAPA_PERU, url: new URL(MAPA_PERU.archivo, document.baseURI).href });
+
 /** Mapa del Perú con los marcadores: sobre la imagen fija, sin dibujar el mapa base. */
 export function mapaPeru(ms: Marcador[]): Promise<ImagenMapa> {
-  return componer({ ...MAPA_PERU, url: new URL(MAPA_PERU.archivo, document.baseURI).href }, ms);
+  return componer(fondoPeru(), ms);
+}
+
+/**
+ * Fondo del mapa de un aviso meteorológico: el de la zona de sus polígonos o, si cubren casi todo el país (o no hay
+ * geometría), la imagen fija del Perú. Pedirlo al abrir el día deja el reporte inmediato.
+ */
+export function fondoAviso(fc: FeatureCollection): Promise<FondoMapa> {
+  const caja = cajaAviso(fc);
+  return !caja || caja === PERU ? Promise.resolve(fondoPeru()) : fondoZona(caja);
+}
+
+/** Mapa de un aviso meteorológico con sus polígonos por nivel (el más alto encima), norte y escala. */
+export async function mapaAviso(fc: FeatureCollection): Promise<ImagenMapa> {
+  return componer(await fondoAviso(fc), [], fc);
 }
 
 const zonas = new Map<string, Promise<FondoMapa>>();
@@ -112,7 +129,7 @@ export async function mapaZona(encuadre: Encuadre, ms: Marcador[]): Promise<Imag
 const ORDEN = ['transparent', '#ffffff', '#ffff00', '#ffa500', '#ff0000'];
 const rango = (m: Marcador) => m.forma === 'centro' ? -2 : m.forma === 'aviso' ? 9 : m.apagado ? -1 : ORDEN.indexOf(m.fondo);
 
-async function componer(fondo: FondoMapa, ms: Marcador[]): Promise<ImagenMapa> {
+async function componer(fondo: FondoMapa, ms: Marcador[], poligonos?: FeatureCollection): Promise<ImagenMapa> {
   const img = new Image();
   img.src = fondo.url;
   await img.decode();
@@ -125,10 +142,36 @@ async function componer(fondo: FondoMapa, ms: Marcador[]): Promise<ImagenMapa> {
   const merc = (lat: number) => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
   const x = (lon: number) => (lon - o) / (e - o) * lienzo.width;
   const y = (lat: number) => (merc(n) - merc(lat)) / (merc(n) - merc(s)) * lienzo.height;
+  if (poligonos) dibujarPoligonos(ctx, poligonos, x, y, k);
   [...ms].sort((a, b) => rango(a) - rango(b)).forEach(m => marcador(ctx, m, x(m.lon), y(m.lat), k));
   norte(ctx, lienzo.width - 30 * k, 30 * k, k);
   escala(ctx, fondo, k, lienzo.height);
   return { url: lienzo.toDataURL('image/jpeg', 0.9), ancho: fondo.ancho, alto: fondo.alto };
+}
+
+/** Polígonos del aviso como en pantalla: relleno del color del nivel al 60 % y contorno fino; el nivel más alto encima. */
+function dibujarPoligonos(ctx: CanvasRenderingContext2D, fc: FeatureCollection, x: (lon: number) => number, y: (lat: number) => number,
+                          k: number): void {
+  const nivel = (f: FeatureCollection['features'][number]) => Number(f.properties?.['n'] ?? 0);
+  ctx.save();
+  ctx.lineWidth = 0.6 * k;
+  ctx.strokeStyle = 'rgba(127,29,29,0.5)';
+  for (const f of [...fc.features].sort((a, b) => nivel(a) - nivel(b))) {
+    const g = f.geometry;
+    const partes: Position[][][] = g?.type === 'Polygon' ? [g.coordinates] : g?.type === 'MultiPolygon' ? g.coordinates : [];
+    if (!partes.length) continue;
+    ctx.beginPath();
+    for (const anillos of partes) for (const anillo of anillos) {
+      anillo.forEach(([lon, lat], i) => i ? ctx.lineTo(x(lon), y(lat)) : ctx.moveTo(x(lon), y(lat)));
+      ctx.closePath();
+    }
+    ctx.globalAlpha = 0.6;
+    ctx.fillStyle = COLOR_NIVEL_AVISO[nivel(f)] ?? '#94a3b8';
+    ctx.fill('evenodd');
+    ctx.globalAlpha = 1;
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 /** Como en pantalla: punto (círculo), pronóstico (cuadrado), aviso (círculo grande con borde blanco), centro poblado (azul). */

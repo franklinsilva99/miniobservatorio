@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { afterRenderEffect, Component, computed, inject, input, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, filter, map, merge, of, race, scan, startWith, switchMap, take, timer } from 'rxjs';
@@ -6,8 +6,10 @@ import { HidroService } from '../../core/hidro.service';
 import { AvisoMeteoDetalle, DepartamentoAfectado, MapaAvisoMeteo, PoligonosAviso } from '../../core/modelo-meteo';
 import { EtiquetaNivel } from '../../ui/etiquetas';
 import { Mapa } from '../../ui/mapa';
+import { fondoAviso } from '../../ui/mapa-imagen';
 import { MiniaturaDia } from '../../ui/miniatura-dia';
 import { estilo, titulo } from '../../ui/util';
+import { descargarReporteAvisoMeteo } from './reporte-aviso-meteo';
 
 type Carga = { estado: 'cargando' | 'ok' | 'error'; d?: AvisoMeteoDetalle };
 
@@ -31,6 +33,7 @@ export class MeteoAviso {
   protected readonly diaElegido = signal<number | null>(null);
   protected readonly pestana = signal<'detalle' | 'areas'>('detalle');
   protected readonly abierto = signal<string | null>(null);
+  protected readonly generando = signal(false);
 
   protected readonly carga = toSignal(toObservable(this.id).pipe(
     switchMap(id => !id ? of<Carga>({ estado: 'error' }) : this.H.datos.detalleAvisoMeteo(id).pipe(
@@ -66,6 +69,28 @@ export class MeteoAviso {
         scan((acc, [n, p]) => ({ ...acc, [n]: p }), {} as Record<number, PoligonosAviso | null>),
         startWith({} as Record<number, PoligonosAviso | null>)))),
   { initialValue: {} as Record<number, PoligonosAviso | null> });
+
+  constructor() {
+    /* El mapa del reporte se dibuja por detrás al tener los polígonos del día: «Descargar reporte» queda inmediato. */
+    afterRenderEffect(() => {
+      const p = this.poligonos();
+      if (p) fondoAviso(p).catch(() => undefined);
+    });
+  }
+
+  /** PDF del día elegido, como el del observatorio. */
+  async descargarReporte(): Promise<void> {
+    const d = this.d(), dia = this.dia();
+    if (!d || !dia || this.generando()) return;
+    this.generando.set(true);
+    try {
+      await descargarReporteAvisoMeteo({ d, dia, poligonos: this.poligonos() });
+    } catch {
+      alert('No se pudo generar el reporte. Intente de nuevo en unos segundos.');
+    } finally {
+      this.generando.set(false);
+    }
+  }
 
   /** Abre o cierra las provincias de un departamento. */
   alternar(dep: DepartamentoAfectado): void {

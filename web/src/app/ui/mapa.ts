@@ -4,7 +4,7 @@ import type { GeoJSONSource, Map as MapaGl, Marker } from 'maplibre-gl';
 
 import { TemaService } from '../core/tema.service';
 import { Punto, UbicacionService } from '../core/ubicacion.service';
-import { cargarMapa, colorPorDepartamento, estiloMapa, LIMITES, PERU } from './mapa-estilo';
+import { cajaAviso, cargarMapa, colorPorDepartamento, estiloMapa, LIMITES, PERU } from './mapa-estilo';
 import { agregarCentrosPoblados, IMAGEN_CAJA, imagenCaja } from './mapa-textos';
 import { norm } from './util';
 
@@ -343,24 +343,6 @@ export class Mapa {
     this.mapa.setPaintProperty('dep-relleno', 'fill-color', color);
     this.mapa.setPaintProperty('dep-resalte', 'line-color', color);
   }
-}
-
-/** Desde esta fracción del rectángulo del Perú, el aviso se ve con todo el país (como el observatorio). */
-const CASI_TODO_EL_PERU = 0.5;
-
-/** Rectángulo de los polígonos; si cubren casi todo el país, el del Perú. Sin geometría, null. */
-function cajaAviso(fc: FeatureCollection): [number, number, number, number] | null {
-  let o = 180, s = 90, e = -180, n = -90;
-  const recorrer = (c: unknown): void => {
-    if (Array.isArray(c) && typeof c[0] === 'number') {
-      const [x, y] = c as number[];
-      o = Math.min(o, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y);
-    } else if (Array.isArray(c)) c.forEach(recorrer);
-  };
-  for (const f of fc.features) if (f.geometry && 'coordinates' in f.geometry) recorrer(f.geometry.coordinates);
-  if (o > e) return null;
-  const [po, ps, pe, pn] = PERU;
-  return (e - o) * (n - s) >= CASI_TODO_EL_PERU * (pe - po) * (pn - ps) ? PERU : [o, s, e, n];
 }
 
 interface Grupo { n: number; lat: number; lon: number; caja: [number, number, number, number]; }
