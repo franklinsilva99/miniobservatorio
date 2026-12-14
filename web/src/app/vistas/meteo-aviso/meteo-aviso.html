@@ -77,7 +77,7 @@
       </aside>
 
       <div class="av-mapa">
-        <pc-mapa [poligonos]="poligonos()" [departamentos]="relleno()" [encuadre]="dia()?.bbox ?? null" etiqueta="Mapa de las zonas del aviso" />
+        <pc-mapa [poligonos]="poligonos()" [enfocarPoligonos]="true" [margenPoligonos]="{ top: 40, right: 230, bottom: 70, left: 40 }" etiqueta="Mapa de las zonas del aviso" />
         @if (a.maps.length > 1) {
           <nav class="dias-min" aria-orientation="vertical" role="tablist" aria-label="Días del aviso">
       @for (m of a.maps; track m.id) {

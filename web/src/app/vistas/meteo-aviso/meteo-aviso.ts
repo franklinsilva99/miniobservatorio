@@ -7,7 +7,7 @@ import { AvisoMeteoDetalle, DepartamentoAfectado, MapaAvisoMeteo, PoligonosAviso
 import { EtiquetaNivel } from '../../ui/etiquetas';
 import { Mapa } from '../../ui/mapa';
 import { MiniaturaDia } from '../../ui/miniatura-dia';
-import { estilo, norm, titulo } from '../../ui/util';
+import { estilo, titulo } from '../../ui/util';
 
 type Carga = { estado: 'cargando' | 'ok' | 'error'; d?: AvisoMeteoDetalle };
 
@@ -66,12 +66,6 @@ export class MeteoAviso {
         scan((acc, [n, p]) => ({ ...acc, [n]: p }), {} as Record<number, PoligonosAviso | null>),
         startWith({} as Record<number, PoligonosAviso | null>)))),
   { initialValue: {} as Record<number, PoligonosAviso | null> });
-
-  /** Departamentos del día resaltados con el color del día, como el aviso elegido en Avisos hidrológicos. */
-  protected readonly relleno = computed<Record<string, string>>(() => {
-    const m = this.dia();
-    return m ? Object.fromEntries(m.departments.map(x => [norm(x.name), estilo(m.level).bg])) : {};
-  });
 
   /** Abre o cierra las provincias de un departamento. */
   alternar(dep: DepartamentoAfectado): void {

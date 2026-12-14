@@ -45,7 +45,7 @@
     </aside>
 
     <div class="mapa-zona">
-      <pc-mapa [poligonos]="poligonos()" etiqueta="Mapa de avisos meteorológicos" />
+      <pc-mapa [poligonos]="poligonos()" [enfocarPoligonos]="true" etiqueta="Mapa de avisos meteorológicos" />
       @if (enMapa(); as a) {
         @if (dia(); as m) {
           <div class="flotante en-mapa" [style.--lv-bg]="f.estilo(m.level).bg">

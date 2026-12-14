@@ -52,6 +52,10 @@ export class Mapa {
   readonly agrupar = input(false);
   /** Lleva el mapa a este rectángulo [oeste, sur, este, norte] cada vez que cambia (p. ej. «Ir a un departamento»). */
   readonly ir = input<[number, number, number, number] | null>(null);
+  /** Encuadra los polígonos del aviso como el observatorio: su zona, o todo el Perú si cubren casi todo el país. */
+  readonly enfocarPoligonos = input(false);
+  /** Margen (px) al encuadrar los polígonos, para no quedar bajo las tarjetas que flotan sobre el mapa. */
+  readonly margenPoligonos = input({ top: 120, right: 60, bottom: 70, left: 40 });
   readonly elegir = output<string>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -68,6 +72,9 @@ export class Mapa {
   private puestos: Marker[] = [];
   /** La persona ya movió el mapa: no se vuelve a encuadrar solo. */
   private tocado = false;
+  /** Rectángulo de los polígonos dibujados (enfocarPoligonos), para volver a encuadrarlo al cambiar el tamaño. */
+  private cajaPoligonos: [number, number, number, number] | null = null;
+  private poligonosEnfocados: FeatureCollection | null = null;
 
   constructor() {
     afterNextRender(() => this.crear());
@@ -147,14 +154,17 @@ export class Mapa {
   acercar(): void { this.mapa?.zoomIn(); }
   alejar(): void { this.mapa?.zoomOut(); }
   peru(): void { this.tocado = true; this.mapa?.fitBounds(PERU, { padding: 20 }); }
-  private encuadrar(): void { this.mapa?.fitBounds(this.objetivo(), { padding: 40, maxZoom: 11 }); }
+  private encuadrar(): void {
+    const aviso = !this.encuadre() && this.cajaPoligonos;
+    this.mapa?.fitBounds(this.objetivo(), { padding: aviso ? this.margenPoligonos() : 40, maxZoom: aviso ? 9 : 11 });
+  }
 
   /** Encuadre pedido por la página; si no, el departamento de la persona; si no, el Perú. */
   private foco(): Punto | null { return this.local() ? this.ubicacion.foco() : null; }
 
   private objetivo(): [number, number, number, number] {
     const f = this.foco();
-    return this.encuadre() ?? (f ? this.cajaDepartamento(f) : null) ?? PERU;
+    return this.encuadre() ?? this.cajaPoligonos ?? (f ? this.cajaDepartamento(f) : null) ?? PERU;
   }
 
   private seguirFoco(f: Punto | null, pedido: number): void {
@@ -306,6 +316,12 @@ export class Mapa {
     const m = this.mapa;
     if (!m?.getLayer('dep-linea')) return;
     const datos = fc ?? { type: 'FeatureCollection', features: [] };
+    if (this.enfocarPoligonos() && fc && fc !== this.poligonosEnfocados) {
+      this.poligonosEnfocados = fc;
+      this.cajaPoligonos = cajaAviso(fc);
+      this.tocado = false;
+      m.fitBounds(this.objetivo(), { padding: this.margenPoligonos(), maxZoom: 9, duration: 700 });
+    }
     const fuente = m.getSource('aviso') as GeoJSONSource | undefined;
     if (fuente) { fuente.setData(datos); return; }
     m.addSource('aviso', { type: 'geojson', data: datos });
@@ -327,6 +343,24 @@ export class Mapa {
     this.mapa.setPaintProperty('dep-relleno', 'fill-color', color);
     this.mapa.setPaintProperty('dep-resalte', 'line-color', color);
   }
+}
+
+/** Desde esta fracción del rectángulo del Perú, el aviso se ve con todo el país (como el observatorio). */
+const CASI_TODO_EL_PERU = 0.5;
+
+/** Rectángulo de los polígonos; si cubren casi todo el país, el del Perú. Sin geometría, null. */
+function cajaAviso(fc: FeatureCollection): [number, number, number, number] | null {
+  let o = 180, s = 90, e = -180, n = -90;
+  const recorrer = (c: unknown): void => {
+    if (Array.isArray(c) && typeof c[0] === 'number') {
+      const [x, y] = c as number[];
+      o = Math.min(o, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y);
+    } else if (Array.isArray(c)) c.forEach(recorrer);
+  };
+  for (const f of fc.features) if (f.geometry && 'coordinates' in f.geometry) recorrer(f.geometry.coordinates);
+  if (o > e) return null;
+  const [po, ps, pe, pn] = PERU;
+  return (e - o) * (n - s) >= CASI_TODO_EL_PERU * (pe - po) * (pn - ps) ? PERU : [o, s, e, n];
 }
 
 interface Grupo { n: number; lat: number; lon: number; caja: [number, number, number, number]; }
