@@ -1,6 +1,6 @@
 # Portal de Contingencia · web (Angular)
 
-Portal público que reemplaza al frontend estático de `../portal/`, con el diseño del Observatorio Nacional (cabecera, tarjetas, íconos Boxicons y tipografía Roboto incluidos en el proyecto). Solo muestra los productos que ya se publican (hoy hidrología, con `phisis-publico`).
+Portal público con el diseño del Observatorio Nacional (cabecera, tarjetas, íconos Boxicons y tipografía Roboto incluidos en el proyecto). Solo muestra los productos que ya se publican (hoy hidrología, con `phisis-publico`).
 
 ## Arquitectura
 

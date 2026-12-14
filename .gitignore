@@ -9,8 +9,6 @@ node_modules/
 *.log
 
 # Repositorio de productos: lo llenan los sistemas productores con datos reales; no se sube.
-portal/productos/*
-!portal/productos/.gitkeep
 
 # Archivos de sistema
 Thumbs.db
@@ -30,3 +28,8 @@ web/public/mapa/*.pmtiles
 
 # Ejemplo real de observaciones (datos de estaciones): solo local
 web/tools/meteo-ejemplos/observations-*.json
+
+# Fuera del repositorio: primera versión estática, informe técnico y wireframes (quedan solo en el equipo).
+/portal/
+/informe/
+/wireframes/
