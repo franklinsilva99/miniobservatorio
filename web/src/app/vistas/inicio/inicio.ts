@@ -29,7 +29,7 @@ export class Inicio {
   private readonly router = inject(Router);
   private readonly u = inject(UbicacionService);
   protected readonly f = { fmt, hm, corta, titulo, momento, relativo, estilo, valorPrincipal, NIVELES };
-  protected readonly capas = signal<Record<Capa, boolean>>({ estaciones: true, avisos: true, pronostico: false, tiempo: false, avisosMeteo: true });
+  protected readonly capas = signal<Record<Capa, boolean>>({ estaciones: false, avisos: false, pronostico: false, tiempo: true, avisosMeteo: true });
   protected readonly escala = degradadoTemp();
   protected readonly m = { iconoMeteo, grados };
 
