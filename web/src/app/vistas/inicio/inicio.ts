@@ -11,6 +11,7 @@ import { EtiquetaNivel } from '../../ui/etiquetas';
 import { HtmlPipe } from '../../ui/html.pipe';
 import { FichaZona } from '../../ui/ficha-zona';
 import { TiempoEn } from './tiempo-en';
+import { UbicacionService } from '../../core/ubicacion.service';
 import { Mapa } from '../../ui/mapa';
 import { NIVELES, corta, estilo, fmt, hm, leerFecha, momento, relativo, titulo } from '../../ui/util';
 
@@ -26,6 +27,7 @@ type Capa = 'estaciones' | 'avisos' | 'pronostico' | 'tiempo' | 'avisosMeteo';
 export class Inicio {
   protected readonly H = inject(HidroService);
   private readonly router = inject(Router);
+  private readonly u = inject(UbicacionService);
   protected readonly f = { fmt, hm, corta, titulo, momento, relativo, estilo, valorPrincipal, NIVELES };
   protected readonly capas = signal<Record<Capa, boolean>>({ estaciones: true, avisos: true, pronostico: false, tiempo: false, avisosMeteo: true });
   protected readonly escala = degradadoTemp();
@@ -51,10 +53,9 @@ export class Inicio {
   { initialValue: null as PoligonosAviso | null });
 
   protected readonly zonas = computed(() => [...(this.H.datos.pronosticosMeteo.datos() ?? [])].sort((a, b) => a.v_nom_zona.localeCompare(b.v_nom_zona)));
-  /** Zona del recuadro «Pronóstico 3 días»: la elegida o, por defecto, Lima (como San Isidro en el observatorio). */
-  protected readonly zonaElegida = signal<string | null>(null);
+  /** Zona del recuadro «Pronóstico 3 días»: el mismo lugar de «Tiempo en…» (elegirla en uno cambia el otro). */
   protected readonly zona = computed(() => {
-    const zs = this.zonas(), c = this.zonaElegida();
+    const zs = this.zonas(), c = this.u.lugar()?.codigo;
     return zs.find(z => z.c_cod_zona === c) ?? zs.find(z => /^LIMA/.test(z.v_nom_zona)) ?? zs[0] ?? null;
   });
   /** Zona tocada en el mapa: se abre su tarjeta flotante, como en el observatorio. */
@@ -79,17 +80,21 @@ export class Inicio {
     ]);
   });
 
-  /** «Hoy», «Sáb», «Dom» y «11 dic.», como el recuadro del observatorio. */
-  protected diaZona(d: string, i: number): { t: string; f: string } {
+  /** «Hoy», «Mañana», «Sáb» y «11 dic.»: por la fecha real (la ronda de la tarde ya empieza en mañana). */
+  protected diaZona(d: string, _i: number): { t: string; f: string } {
     const x = new Date(`${d}T12:00:00-05:00`), tz = { timeZone: 'America/Lima' } as const;
+    const hoy = new Date().toLocaleDateString('en-CA', tz);
+    const manana = new Date(Date.now() + 86_400_000).toLocaleDateString('en-CA', tz);
     const corto = x.toLocaleDateString('es-PE', { ...tz, weekday: 'short' }).replace('.', '');
-    return { t: i === 0 ? 'Hoy' : corto.charAt(0).toUpperCase() + corto.slice(1), f: x.toLocaleDateString('es-PE', { ...tz, day: 'numeric', month: 'short' }).replace('.', '') };
+    return { t: d === hoy ? 'Hoy' : d === manana ? 'Mañana' : corto.charAt(0).toUpperCase() + corto.slice(1), f: x.toLocaleDateString('es-PE', { ...tz, day: 'numeric', month: 'short' }).replace('.', '') };
   }
 
   moverAvisoMeteo(paso: number): void {
     const n = this.H.avisosMeteoActivos().length;
     if (n) this.iAvisoMeteo.update(i => (i + paso + n) % n);
   }
+
+  elegirZona(codigo: string): void { this.u.elegir(codigo); }
 
   alternar(c: Capa): void {
     this.capas.update(x => ({ ...x, [c]: !x[c] }));

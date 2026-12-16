@@ -1,44 +1,71 @@
-@if (obs(); as o) {
-  <section class="tiempo" aria-label="Tiempo en la estación elegida">
+@if (lugar(); as l) {
+  <section class="tiempo" aria-label="Tiempo en el lugar elegido">
     <div class="t-top">
       <span class="eyebrow-t">Tiempo en</span>
       @if (u.puedeUbicar) {
         <div class="t-herr">
-          <button type="button" (click)="u.ubicar()" title="Estación más cercana a mi ubicación" aria-label="Estación más cercana a mi ubicación"><i class="bx bx-current-location"></i></button>
+          <button type="button" (click)="u.ubicar()" title="Lugar más cercano a mi ubicación" aria-label="Lugar más cercano a mi ubicación"><i class="bx bx-current-location"></i></button>
         </div>
       }
     </div>
     <label class="t-sel">
-      <span class="sr-only">Estación</span>
-      <select [value]="o.stationCode" (change)="elegir($any($event.target).value)" aria-label="Estación">
-        @for (e of estaciones(); track e.stationCode) { <option [value]="e.stationCode" [selected]="e.stationCode === o.stationCode">{{ e.stationName }}</option> }
+      <span class="sr-only">Lugar</span>
+      <select [value]="l.codigo" (change)="elegir($any($event.target).value)" aria-label="Lugar">
+        @for (x of lugares(); track x.codigo) { <option [value]="x.codigo" [selected]="x.codigo === l.codigo">{{ x.nombre }}</option> }
       </select>
       <i class="bx bx-chevron-down" aria-hidden="true"></i>
     </label>
-    @if (momento(); as m) {
-      <span class="t-ahora" [class.viejo]="!m.reciente">● {{ m.reciente ? 'Ahora' : 'Último dato' }} · {{ m.reciente ? '' : m.dia + ' ' }}{{ m.hora }}</span>
+
+    @if (cerca(); as c) {
+      @if (momento(); as m) {
+        <span class="t-ahora" [class.viejo]="!m.reciente">● {{ m.reciente ? 'Ahora' : 'Último dato' }} · {{ m.reciente ? '' : m.dia + ' ' }}{{ m.hora }}</span>
+      }
+      <div class="t-cifra">{{ c.obs.temperature | number: '1.0-0' }}<sup>°C</sup></div>
+      <div class="t-sub">Estación {{ c.obs.stationName }} · a {{ c.km | number: '1.0-0' }} km</div>
+      <div class="t-cajas">
+        <div class="t-caja"><span><i class="bx bx-cloud-rain"></i>Precipitación</span><b>{{ num(c.obs.precipitation) }}<small>mm/h</small></b></div>
+        <div class="t-caja"><span><i class="bx bx-droplet"></i>Humedad</span><b>{{ num(c.obs.humidity, 0) }}<small>%</small></b></div>
+        <div class="t-caja"><span><i class="bx bx-wind"></i>Velocidad del viento</span><b>{{ num(c.obs.windSpeed) }}<small>km/h</small></b></div>
+        <div class="t-caja"><span><i class="bx bx-compass"></i>Dirección del viento</span>
+          <b>{{ c.obs.windDirectionName ?? '—' }}
+            @if (c.obs.windDirection != null) {
+              <i class="bx bx-up-arrow-alt flecha" [style.transform]="'rotate(' + (c.obs.windDirection + 180) + 'deg)'" aria-hidden="true"></i>
+              <small>{{ RUMBO[c.obs.windDirectionName ?? ''] }} · {{ c.obs.windDirection | number: '1.0-0' }}°</small>
+            }
+          </b></div>
+      </div>
     }
-    <div class="t-cifra">{{ o.temperature == null ? '—' : (o.temperature | number: '1.0-0') }}<sup>°C</sup></div>
-    <div class="t-sub">Máx {{ num(o.maxTemperatureToday) }}° · Mín {{ num(o.minTemperatureToday) }}°</div>
-    <div class="t-cajas">
-      <div class="t-caja"><span><i class="bx bx-cloud-rain"></i>Precipitación</span><b>{{ num(o.precipitation) }}<small>mm/h</small></b></div>
-      <div class="t-caja"><span><i class="bx bx-droplet"></i>Humedad</span><b>{{ num(o.humidity, 0) }}<small>%</small></b></div>
-      <div class="t-caja"><span><i class="bx bx-wind"></i>Velocidad del viento</span><b>{{ num(o.windSpeed) }}<small>km/h</small></b></div>
-      <div class="t-caja"><span><i class="bx bx-compass"></i>Dirección del viento</span>
-        <b>{{ o.windDirectionName ?? '—' }}
-          @if (o.windDirection != null) {
-            <i class="bx bx-up-arrow-alt flecha" [style.transform]="'rotate(' + (o.windDirection + 180) + 'deg)'" aria-hidden="true"></i>
-            <small>{{ RUMBO[o.windDirectionName ?? ''] }} · {{ o.windDirection | number: '1.0-0' }}°</small>
-          }
-        </b></div>
-    </div>
-    <a class="t-acerca" routerLink="/meteorologia/monitoreo/temperatura" [queryParams]="{ estacion: o.stationCode }">
-      <i class="bx bx-line-chart"></i>Ver sus últimas horas<i class="bx bx-chevron-right"></i></a>
+
+    @if (dia(); as d) {
+      <div class="t-pron" [class.solo]="!cerca()">
+        @if (icono(d.v_cod_icono); as i) { <img [src]="i" alt="" width="44" height="44"> }
+        <div>
+          <span class="t-pron-tit">Pronóstico {{ d.cuando }}</span>
+          <b>Máx {{ d.n_tem_max }}° · Mín {{ d.n_tem_min }}°</b>
+          <p>{{ d.v_des_pron }}</p>
+        </div>
+      </div>
+    }
+
+    @if (cerca(); as c) {
+      <a class="t-acerca" routerLink="/meteorologia/monitoreo/temperatura" [queryParams]="{ estacion: c.obs.stationCode }">
+        <i class="bx bx-line-chart"></i>Ver sus últimas horas<i class="bx bx-chevron-right"></i></a>
+    }
+    <a class="t-acerca" routerLink="/meteorologia/pronostico" [queryParams]="{ zona: l.codigo }">
+      <i class="bx bx-calendar"></i>Pronóstico de los próximos días<i class="bx bx-chevron-right"></i></a>
     <button type="button" class="t-acerca" [attr.aria-expanded]="acerca()" (click)="acerca.set(!acerca())">
       <i class="bx bx-info-circle"></i>Sobre este dato<i class="bx" [class.bx-chevron-down]="!acerca()" [class.bx-chevron-up]="acerca()"></i></button>
     @if (acerca()) {
-      <p class="t-nota">Lectura de la estación automática {{ o.stationName }} ({{ o.altitude ?? '—' }} m s. n. m.). Es dato <b>crudo</b>:
-        se publica sin validación; los valores fuera de rango se omiten. La flecha indica hacia dónde sopla el viento.</p>
+      <p class="t-nota">
+        @if (cerca(); as c) {
+          «Ahora» es la lectura de la estación automática más cercana, {{ c.obs.stationName }} ({{ c.obs.altitude ?? '—' }} m s. n. m.,
+          a {{ c.km | number: '1.0-0' }} km del lugar). Es dato <b>crudo</b>: se publica sin validar y los valores fuera de rango se omiten.
+          La flecha indica hacia dónde sopla el viento.
+        } @else {
+          No hay una estación automática con temperatura a menos de 25 km de este lugar; se muestra solo su pronóstico.
+        }
+        El pronóstico es el de la localidad, emitido el {{ l.pronostico.d_fec_pron }}.
+      </p>
     }
   </section>
 }

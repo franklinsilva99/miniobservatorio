@@ -1,27 +1,32 @@
 import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { DatosService } from './datos.service';
-import { ObservacionMeteo } from './modelo-meteo';
+import { ObservacionMeteo, PronosticoMeteo } from './modelo-meteo';
 
-const CLAVE = 'pc-estacion-tiempo';
-/** Centro de Lima: sin estación elegida ni ubicación, «Tiempo en…» muestra la más cercana (como «San Isidro» en el observatorio). */
+const CLAVE = 'pc-lugar-tiempo';
+/** Centro de Lima: sin lugar elegido ni ubicación, «Tiempo en…» muestra la localidad más cercana. */
 const LIMA = { lat: -12.046, lon: -77.043 };
 
 export interface Punto { lat: number; lon: number }
 
 const distancia = (a: Punto, b: Punto) => (a.lat - b.lat) ** 2 + ((a.lon - b.lon) * Math.cos(a.lat * Math.PI / 180)) ** 2;
+/** Kilómetros aproximados (equirectangular: basta para distancias cortas). */
+const km = (a: Punto, b: Punto) => Math.sqrt(distancia(a, b)) * 111.2;
+/** Más lejos que esto, la estación ya no representa el tiempo actual del lugar. */
+export const RADIO_ESTACION_KM = 25;
+
+/** Localidad del pronóstico meteorológico, con sus coordenadas como número. */
+export interface Lugar extends Punto { codigo: string; nombre: string; pronostico: PronosticoMeteo }
+/** Estación automática con temperatura más cercana al lugar, para el dato «Ahora». */
+export interface EstacionCercana { obs: ObservacionMeteo; km: number }
 const cercana = <T extends Punto>(l: T[], p: Punto) => l.reduce((a, b) => distancia(b, p) < distancia(a, p) ? b : a);
 
 /**
  * Dónde está la persona, para la tarjeta «Tiempo en…» y para acercar los mapas a su departamento.
  * - Ubicación del navegador: solo con HTTPS (o localhost). Sin preguntar al abrir: se usa si ya dio permiso, o al tocar el botón.
- * - Si no, la estación que eligió en «Tiempo en…» (guardada en el navegador).
+ * - Si no, el lugar (localidad de pronóstico) que eligió en «Tiempo en…» (guardado en el navegador).
  * - Sin ninguna de las dos, los mapas muestran todo el Perú.
  */
-/** Valores que muestra «Tiempo en…»; sin ninguno, la tarjeta saldría vacía. */
-const conDato = (o: ObservacionMeteo) => [o.temperature, o.maxTemperatureToday, o.minTemperatureToday, o.precipitation,
-  o.humidity, o.windSpeed, o.windDirection].some(v => v != null);
-
 @Injectable({ providedIn: 'root' })
 export class UbicacionService {
   private readonly datos = inject(DatosService);
@@ -34,19 +39,29 @@ export class UbicacionService {
   /** Cuenta los toques del botón de ubicación: el mapa vuelve al lugar aunque la persona lo haya movido. */
   readonly pedido = signal(0);
 
-  /** Solo estaciones con algo que mostrar en «Tiempo en…» (las hidrológicas o con sensores caídos llegan sin valores). */
-  readonly estaciones = computed(() => (this.datos.observacionesMeteo.datos() ?? []).filter(conDato)
-    .sort((a, b) => a.stationName.localeCompare(b.stationName, 'es')));
-  /** Estación de «Tiempo en…»: la elegida, la más cercana a la persona o la más cercana a Lima. */
-  readonly estacion = computed<ObservacionMeteo | null>(() => {
-    const l = this.estaciones(), c = this.elegida(), p = this.posicion();
+  /** Localidades del pronóstico meteorológico: lo que la persona elige en «Tiempo en…». */
+  readonly lugares = computed<Lugar[]>(() => (this.datos.pronosticosMeteo.datos() ?? [])
+    .map(p => ({ codigo: p.c_cod_zona, nombre: p.v_nom_zona, lat: Number(p.n_lat_sig), lon: Number(p.n_lon_sig), pronostico: p }))
+    .filter(l => Number.isFinite(l.lat) && Number.isFinite(l.lon))
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')));
+  /** Lugar de «Tiempo en…»: el elegido, el más cercano a la persona o el más cercano a Lima. */
+  readonly lugar = computed<Lugar | null>(() => {
+    const l = this.lugares(), c = this.elegida(), p = this.posicion();
     if (!l.length) return null;
-    return l.find(e => e.stationCode === c) ?? cercana(l, p ?? LIMA);
+    return l.find(e => e.codigo === c) ?? cercana(l, p ?? LIMA);
   });
-  /** Punto al que se acercan los mapas: solo si la persona dio su ubicación o eligió una estación. */
+  /** Estación con temperatura más cercana al lugar, si está dentro del radio; si no, solo se muestra el pronóstico. */
+  readonly estacion = computed<EstacionCercana | null>(() => {
+    const l = this.lugar();
+    const con = (this.datos.observacionesMeteo.datos() ?? []).filter(o => o.temperature != null);
+    if (!l || !con.length) return null;
+    const obs = cercana(con, l), d = km(l, obs);
+    return d <= RADIO_ESTACION_KM ? { obs, km: d } : null;
+  });
+  /** Punto al que se acercan los mapas: solo si la persona dio su ubicación o eligió un lugar. */
   readonly foco = computed<Punto | null>(() => {
-    const e = this.estacion(), p = this.posicion();
-    if (this.elegida() && e) return { lat: e.lat, lon: e.lon };
+    const l = this.lugar(), p = this.posicion();
+    if (this.elegida() && l) return { lat: l.lat, lon: l.lon };
     return p;
   });
 
@@ -63,8 +78,8 @@ export class UbicacionService {
   }
 
   /**
-   * Pide la ubicación (el navegador pregunta la primera vez). Al tocar el botón, la estación pasa a ser la más cercana;
-   * al abrir la página con permiso ya dado, se respeta la estación que la persona eligió.
+   * Pide la ubicación (el navegador pregunta la primera vez). Al tocar el botón, el lugar pasa a ser el más cercano;
+   * al abrir la página con permiso ya dado, se respeta el lugar que la persona eligió.
    */
   ubicar(boton = true): void {
     if (!this.puedeUbicar) return;

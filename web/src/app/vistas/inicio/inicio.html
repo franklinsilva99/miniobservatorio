@@ -1,6 +1,6 @@
 <h1 class="sr-only">Portal de Contingencia: tiempo y agua del Perú</h1>
 <div class="inicio">
-  <!-- Columna izquierda: «Tiempo en…» (si el servicio de meteorología publica observaciones) y estaciones sobre umbral -->
+  <!-- Columna izquierda: «Tiempo en…» (si el servicio de meteorología publica pronósticos) y estaciones sobre umbral -->
   <div class="izq">
     <pc-tiempo-en />
     @if (H.estaciones().length) {
@@ -84,7 +84,7 @@
     @if (zona(); as z) {
       <section class="card">
         <div class="card-h"><h3 class="card-t"><i class="bx bx-calendar"></i>Pronóstico 3 días</h3>
-          <select class="zona-sel" aria-label="Zona del pronóstico" [value]="z.c_cod_zona" (change)="zonaElegida.set($any($event.target).value)">
+          <select class="zona-sel" aria-label="Zona del pronóstico" [value]="z.c_cod_zona" (change)="elegirZona($any($event.target).value)">
             @for (x of zonas(); track x.c_cod_zona) { <option [value]="x.c_cod_zona" [selected]="x.c_cod_zona === z.c_cod_zona">{{ f.titulo(x.v_nom_zona) }}</option> }
           </select></div>
         <div class="card-b">
