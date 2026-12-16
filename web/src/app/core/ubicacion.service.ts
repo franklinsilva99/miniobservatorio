@@ -18,6 +18,10 @@ const cercana = <T extends Punto>(l: T[], p: Punto) => l.reduce((a, b) => distan
  * - Si no, la estación que eligió en «Tiempo en…» (guardada en el navegador).
  * - Sin ninguna de las dos, los mapas muestran todo el Perú.
  */
+/** Valores que muestra «Tiempo en…»; sin ninguno, la tarjeta saldría vacía. */
+const conDato = (o: ObservacionMeteo) => [o.temperature, o.maxTemperatureToday, o.minTemperatureToday, o.precipitation,
+  o.humidity, o.windSpeed, o.windDirection].some(v => v != null);
+
 @Injectable({ providedIn: 'root' })
 export class UbicacionService {
   private readonly datos = inject(DatosService);
@@ -30,7 +34,8 @@ export class UbicacionService {
   /** Cuenta los toques del botón de ubicación: el mapa vuelve al lugar aunque la persona lo haya movido. */
   readonly pedido = signal(0);
 
-  readonly estaciones = computed(() => [...(this.datos.observacionesMeteo.datos() ?? [])]
+  /** Solo estaciones con algo que mostrar en «Tiempo en…» (las hidrológicas o con sensores caídos llegan sin valores). */
+  readonly estaciones = computed(() => (this.datos.observacionesMeteo.datos() ?? []).filter(conDato)
     .sort((a, b) => a.stationName.localeCompare(b.stationName, 'es')));
   /** Estación de «Tiempo en…»: la elegida, la más cercana a la persona o la más cercana a Lima. */
   readonly estacion = computed<ObservacionMeteo | null>(() => {
